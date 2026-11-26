@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Sharafat's Class — SAT Math Exercise Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .math-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .math-table th, .math-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.55rem 0.75rem;
+      text-align: center;
+    }
+    .math-table th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .math-table td:first-child, .math-table th:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+    .math-table tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+    .math-table tr.total-row td {
+      background-color: #eef2ff;
+      font-weight: 700;
+      color: #312e81;
+    }
+    .option-eliminated {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-800 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          ∑
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Teacher Sharafat's Class</h1>
+          <p class="text-xs text-slate-500 font-medium">SAT Math Exercise Portal · Continuous Drill Mode</p>
+        </div>
+      </div>
+
+      <!-- Active Session Controls (Hidden on Home/Results) -->
+      <div id="sessionHeaderControls" class="hidden flex items-center gap-2 sm:gap-3">
+        <!-- Back to Homepage (Auto-Pause & Save) -->
+        <button onclick="pauseAndReturnHome()" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="Pause timer, save progress, and return to Homepage">
+          <span>←</span>
+          <span>Homepage</span>
+        </button>
+
+        <!-- Timer Pill -->
+        <div id="timerContainer" class="flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl shadow-xs transition-colors">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="timerPulse"></span>
+          <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-wider">08:24</span>
+          <button onclick="toggleTimerVisibility()" id="toggleTimerVisBtn" title="Hide/Show Timer" class="ml-1 text-slate-400 hover:text-white text-xs underline">
+            Hide
+          </button>
+        </div>
+
+        <!-- Reference Sheet Button -->
+        <button onclick="toggleDrawer('referenceDrawer')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden md:inline">Formulas</span>
+        </button>
+
+        <!-- Calculator Button -->
+        <button onclick="toggleDrawer('calcDrawer')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="hidden md:inline">Calculator</span>
+        </button>
+
+        <!-- Submit Test Button -->
+        <button onclick="openSubmitModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+          Submit Set
+        </button>
+      </div>
+
+      <!-- Home Screen Top Action -->
+      <div id="homeHeaderControls" class="flex items-center gap-2">
+        <button onclick="toggleDrawer('importModal')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold border border-indigo-200 transition flex items-center gap-1.5">
+          <span>+ Import Questions (JSON/CSV)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: HOME / PRACTICE SET LAUNCHER ==================== -->
+    <section id="homeView" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
+        <div class="max-w-3xl relative z-10 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
+            <span>SAT Math Chapter Exercises</span>
+            <span>•</span>
+            <span>No Modules · Single Continuous Flow</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            Focused SAT Math Practice Sets
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Practice official-style chapter exercises without Bluebook module routing or difficulty branching. Every session automatically sets its countdown clock using the <strong class="text-emerald-400">70% Minute Rule</strong> (<code class="bg-white/10 px-1.5 py-0.5 rounded text-emerald-300 font-mono text-xs">Total Minutes = Questions × 0.70</code>).
+          </p>
+
+          <!-- Timer Mode Toggle Bar -->
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2.5 bg-white/10 hover:bg-white/15 px-4 py-2.5 rounded-2xl cursor-pointer border border-white/15 transition">
+              <input type="checkbox" id="timedModeCheckbox" checked onchange="updateHomeCards()" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500">
+              <span class="text-sm font-semibold text-white">Enable 70% Auto-Timer</span>
+            </label>
+            <span id="timerFormulaBadge" class="text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-2 rounded-xl">
+              Formula: Total Seconds = round(N × 0.70 × 60)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Set Cards Grid -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Select an Exercise Set</h3>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 font-medium" id="totalBankCount">43 Total Exercises Loaded</span>
+            <button onclick="resetAllSavedProgress()" class="text-xs text-slate-500 hover:text-rose-600 underline font-medium">Reset Saved Progress</button>
+          </div>
+        </div>
+
+        <div id="setCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+          <!-- Cards populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Custom Imported Sets Section (Visible when teacher imports custom questions) -->
+      <div id="customSetsSection" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Custom Imported Exercise Sets</h3>
+          <button onclick="clearCustomSets()" class="text-xs text-rose-600 hover:underline font-semibold">Clear Custom Sets</button>
+        </div>
+        <div id="customSetCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE PRACTICE SESSION ==================== -->
+    <section id="practiceView" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Main Question Card (8 cols on lg) -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- Question Card Header -->
+          <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span id="qNumberBadge" class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-bold text-sm">
+                Question 1 of 12
+              </span>
+              <span id="qTopicBadge" class="px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-semibold">
+                Ch 22 · Trigonometry
+              </span>
+              <span id="qTypeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                Multiple Choice
+              </span>
+            </div>
+
+            <button id="flagBtn" onclick="toggleFlagCurrent()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span id="flagIcon">⚑</span>
+              <span id="flagText">Flag for Review</span>
+            </button>
+          </div>
+
+          <!-- Question Body -->
+          <div class="p-5 sm:p-8 space-y-6">
+            <!-- Visual Stimulus (SVG Diagram or Data Table) -->
+            <div id="qStimulusContainer" class="hidden bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-5 overflow-x-auto">
+              <!-- Injected dynamically -->
+            </div>
+
+            <!-- Question Text -->
+            <div id="qPromptText" class="text-slate-900 text-base sm:text-lg font-medium leading-relaxed whitespace-pre-line">
+              <!-- Injected dynamically -->
+            </div>
+
+            <!-- Answer Input Area (MCQ or Grid-In) -->
+            <div id="qAnswerArea" class="pt-2">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+
+          <!-- Bottom Navigation Footer -->
+          <div class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+            <button id="prevBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm transition">
+              ← Previous
+            </button>
+
+            <div class="text-xs text-slate-500 font-medium hidden sm:block" id="answeredProgressText">
+              0 of 12 answered
+            </div>
+
+            <button id="nextBtn" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs transition">
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Question Navigator Map (4 cols on lg) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Question Navigator</h3>
+            <span id="navSetTitle" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Ch 22</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+              <span>Current</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+              <span>Answered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span>
+              <span>Unanswered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+              <span>Flagged</span>
+            </div>
+          </div>
+
+          <!-- Number Grid -->
+          <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1">
+            <!-- Buttons injected dynamically -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <button onclick="pauseAndReturnHome()" class="w-full py-2.5 rounded-2xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold text-xs sm:text-sm transition">
+              ← Pause & Return to Homepage
+            </button>
+            <button onclick="openSubmitModal()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-xs">
+              Finish & Grade Practice Set
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & WORKED SOLUTIONS ==================== -->
+    <section id="resultsView" class="hidden space-y-8">
+      <!-- Score Summary Banner -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+              Practice Session Complete
+            </span>
+            <h2 id="resultSetTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Chapter 22: Trigonometry — Performance Report
+            </h2>
+            <p id="resultSubtext" class="text-sm text-slate-500 mt-1">
+              Review your answers, SAT techniques, and step-by-step solutions below.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button onclick="retryCurrentSet()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm transition">
+              ↻ Retry Set
+            </button>
+            <button onclick="returnHome()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs transition">
+              All Practice Sets
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-indigo-700 uppercase tracking-wider">Score</p>
+            <p id="resScoreFraction" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1">10 / 12</p>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Accuracy</p>
+            <p id="resAccuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-950 mt-1">83%</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Time Used</p>
+            <p id="resTimeUsed" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 font-mono">06:15</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Allotted (70%)</p>
+            <p id="resTimeAllotted" class="text-2xl sm:text-3xl font-extrabold text-amber-950 mt-1 font-mono">08:24</p>
+          </div>
+        </div>
+
+        <!-- Topic Breakdown Bars -->
+        <div id="topicBreakdownContainer" class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Detailed Question-by-Question Review -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-xl font-bold text-slate-900">Step-by-Step Solutions & SAT Techniques</h3>
+          <div class="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 self-start">
+            <button onclick="filterReview('all')" id="filterAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All</button>
+            <button onclick="filterReview('incorrect')" id="filterIncorrectBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Incorrect</button>
+            <button onclick="filterReview('flagged')" id="filterFlaggedBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Flagged</button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-5">
+          <!-- Detailed cards injected dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OUT: SCIENTIFIC CALCULATOR ==================== -->
+  <div id="calcDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-slate-900 text-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-sm">SAT Scientific Calculator</span>
+        <button id="degRadToggle" onclick="toggleCalcAngleMode()" class="px-2 py-0.5 rounded bg-indigo-600 text-xs font-mono font-bold">DEG</button>
+      </div>
+      <button onclick="toggleDrawer('calcDrawer')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">✕</button>
+    </div>
+
+    <div class="p-4 space-y-3 flex-1 flex flex-col">
+      <!-- Display -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-right space-y-1">
+        <div id="calcHistory" class="text-xs text-slate-400 font-mono h-4 overflow-hidden"></div>
+        <input id="calcInput" type="text" readonly value="0" class="w-full bg-transparent text-right font-mono text-2xl font-bold text-emerald-400 focus:outline-none" />
+      </div>
+
+      <!-- Scientific Keys -->
+      <div class="grid grid-cols-4 gap-2 text-sm font-mono font-semibold flex-1">
+        <button onclick="calcFunc('sin')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">sin</button>
+        <button onclick="calcFunc('cos')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">cos</button>
+        <button onclick="calcFunc('tan')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">tan</button>
+        <button onclick="calcClear()" class="bg-rose-600/90 hover:bg-rose-600 rounded-xl p-2.5">AC</button>
+
+        <button onclick="calcFunc('sqrt')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">√</button>
+        <button onclick="calcAppend('^2')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">x²</button>
+        <button onclick="calcAppend('(')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">(</button>
+        <button onclick="calcAppend(')')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">)</button>
+
+        <button onclick="calcAppend('7')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">7</button>
+        <button onclick="calcAppend('8')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">8</button>
+        <button onclick="calcAppend('9')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">9</button>
+        <button onclick="calcAppend('/')" class="bg-indigo-600/80 hover:bg-indigo-600 rounded-xl p-2.5 text-lg">÷</button>
+
+        <button onclick="calcAppend('4')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">4</button>
+        <button onclick="calcAppend('5')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">5</button>
+        <button onclick="calcAppend('6')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">6</button>
+        <button onclick="calcAppend('*')" class="bg-indigo-600/80 hover:bg-indigo-600 rounded-xl p-2.5 text-lg">×</button>
+
+        <button onclick="calcAppend('1')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">1</button>
+        <button onclick="calcAppend('2')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">2</button>
+        <button onclick="calcAppend('3')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">3</button>
+        <button onclick="calcAppend('-')" class="bg-indigo-600/80 hover:bg-indigo-600 rounded-xl p-2.5 text-lg">−</button>
+
+        <button onclick="calcAppend('0')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">0</button>
+        <button onclick="calcAppend('.')" class="bg-slate-700/70 hover:bg-slate-700 rounded-xl p-2.5 text-lg">.</button>
+        <button onclick="calcBackspace()" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">⌫</button>
+        <button onclick="calcAppend('+')" class="bg-indigo-600/80 hover:bg-indigo-600 rounded-xl p-2.5 text-lg">+</button>
+
+        <button onclick="calcAppend('pi')" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5">π</button>
+        <button onclick="calcToggleFrac()" class="bg-slate-800 hover:bg-slate-700 rounded-xl p-2.5 text-xs">F↔D</button>
+        <button onclick="calcEvaluate()" class="col-span-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl p-2.5 text-lg font-bold">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OUT: SAT FORMULA REFERENCE SHEET ==================== -->
+  <div id="referenceDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <h3 class="font-bold text-slate-900">SAT Math Formula & Strategy Sheet</h3>
+      <button onclick="toggleDrawer('referenceDrawer')" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">✕</button>
+    </div>
+    <div class="p-5 overflow-y-auto space-y-5 text-sm">
+      <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+        <h4 class="font-bold text-indigo-950">SOH – CAH – TOA (Right Triangles)</h4>
+        <ul class="space-y-1 text-slate-700 font-mono text-xs">
+          <li>• sin θ = Opposite / Hypotenuse</li>
+          <li>• cos θ = Adjacent / Hypotenuse</li>
+          <li>• tan θ = Opposite / Adjacent</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <h4 class="font-bold text-slate-900">Complementary Angles & Identities</h4>
+        <ul class="space-y-1 text-slate-700 text-xs">
+          <li>• <strong>sin θ = cos(90° − θ)</strong> &nbsp;|&nbsp; <strong>cos θ = sin(90° − θ)</strong></li>
+          <li>• In radians: <strong>sin θ = cos(π/2 − θ)</strong></li>
+          <li>• Pythagorean Triples: <strong>3-4-5</strong>, <strong>5-12-13</strong>, <strong>8-15-17</strong>, <strong>7-24-25</strong></li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <h4 class="font-bold text-slate-900">Special Right Triangles & ASTC</h4>
+        <ul class="space-y-1 text-slate-700 text-xs">
+          <li>• <strong>30°-60°-90°</strong> sides: <span class="font-mono">x : x√3 : 2x</span></li>
+          <li>• <strong>45°-45°-90°</strong> sides: <span class="font-mono">x : x : x√2</span></li>
+          <li>• <strong>ASTC</strong>: Quad I (All +), Quad II (Sin +), Quad III (Tan +), Quad IV (Cos +)</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-2">
+        <h4 class="font-bold text-amber-950">Reading Data, Percentages & Rates</h4>
+        <ul class="space-y-1 text-slate-700 text-xs">
+          <li>• <strong>Percent Change</strong> = [(New − Original) ÷ Original] × 100</li>
+          <li>• <strong>"X is what fraction of Y"</strong> = X ÷ Y (simplify)</li>
+          <li>• <strong>Total from Rate</strong> = Rate × Time (area under flat segments)</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+        <h4 class="font-bold text-emerald-950">SAT Probability & Two-Way Tables</h4>
+        <ul class="space-y-1 text-slate-700 text-xs">
+          <li>• <strong>P(Event) = Target Group ÷ Group Under Consideration</strong></li>
+          <li>• Words like <em>"if"</em>, <em>"among"</em>, or <em>"given"</em> restrict the denominator to that specific row or column total.</li>
+          <li>• <em>"A or B"</em> (mutually exclusive): Add target counts, then divide.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT CUSTOM QUESTIONS ==================== -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Import Custom Exercise Set (JSON or CSV)</h3>
+          <p class="text-xs text-slate-500">Timer automatically sets to <code class="font-mono text-indigo-600">Questions × 0.70 min</code>.</p>
+        </div>
+        <button onclick="toggleDrawer('importModal')" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700 uppercase">Set Title</label>
+        <input id="customSetTitleInput" type="text" placeholder="e.g., Chapter 25: Circles & Arc Length" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" />
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-700 uppercase">Paste JSON Array or CSV Rows</label>
+          <button onclick="loadSampleJsonTemplate()" class="text-xs font-semibold text-indigo-600 hover:underline">Load Sample Template</button>
+        </div>
+        <textarea id="customQuestionsPayload" rows="7" placeholder='[{"prompt":"What is sin 30°?","type":"mcq","options":["1/2","√3/2","1","0"],"answer":"A","explanation":"sin 30° = 1/2."}]' class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-indigo-600"></textarea>
+        <p class="text-[11px] text-slate-500">
+          CSV format: <code class="bg-slate-100 px-1 rounded">prompt,optionA,optionB,optionC,optionD,answer,explanation</code> (leave options blank for grid-in). Optional JSON <code class="bg-slate-100 px-1 rounded">"image": "images/pic.png"</code> supported.
+        </p>
+      </div>
+
+      <div id="importErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-200"></div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="toggleDrawer('importModal')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button onclick="handleImportQuestions()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Create & Add Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM SUBMIT / LEAVE ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">Submit Exercise Set?</h3>
+      <p id="confirmModalBody" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+        <button id="confirmModalActionBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Teacher Sharafat's Class · SAT Mathematics Interactive Exercise Portal</span>
+      <span>Auto-Pacing Formula: <strong class="text-slate-700">Total Minutes = Questions × 0.70</strong></span>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED QUESTION BANK (CHAPTERS 22, 23, AND 24 — 43 TOTAL QUESTIONS)
+    // =========================================================================
+    const BUILTIN_QUESTIONS = [
+      // ---------------- CHAPTER 22: TRIGONOMETRY (12 QUESTIONS) ----------------
+      {
+        id: 'ch22-q1',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        prompt: 'If cos 40° = a, what is sin 50° in terms of a?',
+        options: ['a', '1 / a', '90 − a', 'a√2'],
+        answer: 'A',
+        explanation: '40° + 50° = 90°, so the angles are complementary. Using sin θ = cos(90° − θ), sin 50° = cos(90° − 50°) = cos 40° = a.\n\nSAT Technique: Spot two angles that add to 90°; sine of one equals cosine of the other.'
+      },
+      {
+        id: 'ch22-q2',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        prompt: 'In a right triangle, one angle measures x° such that tan x° = 0.75. What is the value of cos x°?\n(Enter as a fraction or decimal)',
+        acceptedAnswers: ['4/5', '0.8', '.8'],
+        displayAnswer: '4/5 (or 0.8)',
+        explanation: 'tan x° = 0.75 = 3/4 = opposite/adjacent. This forms a 3-4-5 right triangle with hypotenuse √(3² + 4²) = 5. Therefore, cos x° = adjacent/hypotenuse = 4/5 = 0.8.'
+      },
+      {
+        id: 'ch22-q3',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        prompt: 'sin θ + cos(90° − θ) + cos θ + sin(90° − θ)\n\nFor any angle θ, which of the following is equivalent to the expression above?',
+        options: ['0', '2 sin θ', '2 cos θ', '2(sin θ + cos θ)'],
+        answer: 'D',
+        explanation: 'Using complementary-angle identities, cos(90° − θ) = sin θ and sin(90° − θ) = cos θ. Substituting gives sin θ + sin θ + cos θ + cos θ = 2 sin θ + 2 cos θ = 2(sin θ + cos θ).'
+      },
+      {
+        id: 'ch22-q4',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        prompt: 'In right triangle ABC, the measure of ∠C is 90° and AB = 30. If cos A = 5/6, what is the length of AC?',
+        acceptedAnswers: ['25'],
+        displayAnswer: '25',
+        explanation: 'Since ∠C = 90°, side AB is the hypotenuse (30) and AC is adjacent to ∠A. cos A = AC / AB → 5/6 = AC / 30 → AC = 30 × (5/6) = 25.'
+      },
+      {
+        id: 'ch22-q5',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        prompt: 'If tan x = m, what is sin x in terms of m?',
+        options: ['1 / √(m² + 1)', '1 / √(1 − m²)', 'm / √(m² + 1)', 'm / √(1 − m²)'],
+        answer: 'C',
+        explanation: 'Write tan x = m/1 = opposite/adjacent. By the Pythagorean theorem, hypotenuse = √(m² + 1²) = √(m² + 1). Thus, sin x = opposite/hypotenuse = m / √(m² + 1).'
+      },
+      {
+        id: 'ch22-q6',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 280 180" class="w-64 h-44">
+              <polygon points="50,30 50,145 220,145" fill="#eef2ff" stroke="#312e81" stroke-width="2.5" stroke-linejoin="round"/>
+              <polyline points="50,130 65,130 65,145" fill="none" stroke="#312e81" stroke-width="2"/>
+              <text x="34" y="28" font-size="14" font-weight="bold" fill="#0f172a">C</text>
+              <text x="34" y="155" font-size="14" font-weight="bold" fill="#0f172a">A</text>
+              <text x="226" y="155" font-size="14" font-weight="bold" fill="#0f172a">B</text>
+              <text x="125" y="166" font-size="13" font-weight="600" fill="#4338ca">AB = 4</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'Given that AB = 4 and tan B = 4/3 in right triangle ABC (with right angle at A), what is the value of sin B + cos B?',
+        acceptedAnswers: ['7/5', '1.4'],
+        displayAnswer: '7/5 (or 1.4)',
+        explanation: 'At vertex B, tan B = opposite/adjacent = AC/AB = 4/3. Using a 3-4-5 ratio (AC = 4k, AB = 3k, hypotenuse BC = 5k), sin B = 4/5 and cos B = 3/5. Thus, sin B + cos B = 4/5 + 3/5 = 7/5 = 1.4.'
+      },
+      {
+        id: 'ch22-q7',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 300 175" class="w-72 h-44">
+              <polygon points="55,35 55,140 245,140" fill="#ecfdf5" stroke="#065f46" stroke-width="2.5" stroke-linejoin="round"/>
+              <polyline points="55,125 70,125 70,140" fill="none" stroke="#065f46" stroke-width="2"/>
+              <path d="M 210,140 A 35,35 0 0 1 217,124" fill="none" stroke="#059669" stroke-width="2"/>
+              <text x="190" y="133" font-size="13" font-weight="bold" fill="#065f46">x°</text>
+              <text x="38" y="34" font-size="14" font-weight="bold" fill="#0f172a">B</text>
+              <text x="38" y="150" font-size="14" font-weight="bold" fill="#0f172a">A</text>
+              <text x="252" y="150" font-size="14" font-weight="bold" fill="#0f172a">C</text>
+              <text x="34" y="92" font-size="14" font-weight="bold" fill="#047857">3</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'In right triangle ABC (right angle at A), AB = 3 and the measure of ∠C is x°. If sin x = 0.25, what is the length of hypotenuse BC?',
+        acceptedAnswers: ['12'],
+        displayAnswer: '12',
+        explanation: 'Opposite angle C is side AB = 3, and the hypotenuse is BC. sin x = AB / BC = 3 / BC = 0.25 = 1/4. Cross-multiplying gives BC = 3 × 4 = 12.'
+      },
+      {
+        id: 'ch22-q8',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 175" class="w-80 sm:w-96 h-44">
+              <polygon points="35,30 35,140 135,140" fill="#eef2ff" stroke="#312e81" stroke-width="2.2"/>
+              <polyline points="35,127 48,127 48,140" fill="none" stroke="#312e81" stroke-width="1.8"/>
+              <text x="20" y="28" font-size="13" font-weight="bold">B</text>
+              <text x="20" y="150" font-size="13" font-weight="bold">A</text>
+              <text x="140" y="150" font-size="13" font-weight="bold">C</text>
+              <polygon points="210,55 210,140 290,140" fill="#f0fdf4" stroke="#065f46" stroke-width="2.2"/>
+              <polyline points="210,128 222,128 222,140" fill="none" stroke="#065f46" stroke-width="1.8"/>
+              <text x="195" y="53" font-size="13" font-weight="bold">N</text>
+              <text x="195" y="150" font-size="13" font-weight="bold">M</text>
+              <text x="295" y="150" font-size="13" font-weight="bold">O</text>
+              <text x="155" y="95" font-size="12" fill="#64748b" font-weight="600">ΔABC ~ ΔMNO</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'Right triangle ABC is similar to right triangle MNO, with vertices A, B, and C corresponding to vertices M, N, and O, respectively, and right angles at A and M. If tan B = 2.4, what is the value of cos N?',
+        acceptedAnswers: ['5/13'],
+        displayAnswer: '5/13 (≈ 0.385)',
+        explanation: 'Corresponding angles of similar triangles are equal, so ∠N = ∠B and cos N = cos B. Since tan B = 2.4 = 24/10 = 12/5 (opposite/adjacent), this is a 5-12-13 right triangle with adjacent = 5 and hypotenuse = 13. Therefore, cos N = cos B = 5/13.'
+      },
+      {
+        id: 'ch22-q9',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'grid',
+        prompt: 'cos 32° = sin(5m − 12)°\n\nIn the equation above, the angle measures are in degrees. If 0° < m < 90°, what is the least positive integer value of m?',
+        acceptedAnswers: ['14'],
+        displayAnswer: '14',
+        explanation: 'Using cos θ = sin(90° − θ), cos 32° = sin(90° − 32°) = sin 58°. Setting the angles equal: 5m − 12 = 58 → 5m = 70 → m = 14.'
+      },
+      {
+        id: 'ch22-q10',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 320 210" class="w-72 sm:w-80 h-48">
+              <line x1="20" y1="115" x2="300" y2="115" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="110" y1="15" x2="110" y2="195" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="292" y="108" font-size="11" fill="#64748b">x</text>
+              <text x="116" y="24" font-size="11" fill="#64748b">y</text>
+              <text x="98" y="128" font-size="11" fill="#64748b">O</text>
+              <polygon points="75,45 75,155 265,155" fill="#eef2ff" stroke="#312e81" stroke-width="2.3"/>
+              <polyline points="75,142 88,142 88,155" fill="none" stroke="#312e81" stroke-width="1.8"/>
+              <circle cx="75" cy="45" r="3.5" fill="#312e81"/>
+              <circle cx="75" cy="155" r="3.5" fill="#312e81"/>
+              <circle cx="265" cy="155" r="3.5" fill="#312e81"/>
+              <text x="22" y="42" font-size="12" font-weight="bold" fill="#0f172a">A(−3, 5)</text>
+              <text x="18" y="172" font-size="12" font-weight="bold" fill="#0f172a">B(−3, −3)</text>
+              <text x="242" y="172" font-size="12" font-weight="bold" fill="#0f172a">C(12, −3)</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'Right triangle ABC is shown in the xy-plane with vertices at A(−3, 5), B(−3, −3), and C(12, −3). What is the value of cos C?',
+        options: ['8 / 17', '8 / 15', '13 / 15', '15 / 17'],
+        answer: 'D',
+        explanation: 'Vertical leg AB = 5 − (−3) = 8. Horizontal leg BC = 12 − (−3) = 15. By the 8-15-17 Pythagorean triple, hypotenuse AC = 17. Adjacent to ∠C is BC = 15, so cos C = BC / AC = 15/17.'
+      },
+      {
+        id: 'ch22-q11',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 260 210" class="w-64 h-48">
+              <circle cx="130" cy="105" r="78" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+              <polygon points="52,105 90,38 208,105" fill="#eef2ff" stroke="#312e81" stroke-width="2.2"/>
+              <circle cx="130" cy="105" r="2.5" fill="#334155"/>
+              <path d="M 74,105 A 22,22 0 0 0 64,86" fill="none" stroke="#4338ca" stroke-width="2"/>
+              <text x="77" y="96" font-size="13" font-weight="bold" fill="#4338ca">θ</text>
+              <text x="36" y="110" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+              <text x="84" y="28" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+              <text x="214" y="110" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'In the circle above, AC is a diameter of the circle and vertex B lies on the circle. If AC = 1 and ∠BAC = θ, which of the following gives the area of triangle ABC in terms of θ?',
+        options: ['θ / 2', '(tan θ) / 2', '2 sin θ', '(sin θ cos θ) / 2'],
+        answer: 'D',
+        explanation: 'Because AC is a diameter, ∠ABC = 90° (inscribed angle in a semicircle) and hypotenuse AC = 1. Opposite ∠θ is BC = sin θ, and adjacent is AB = cos θ. Area = (1/2) × AB × BC = (1/2)(cos θ)(sin θ) = (sin θ cos θ) / 2.'
+      },
+      {
+        id: 'ch22-q12',
+        chapter: 'Chapter 22: Trigonometry',
+        shortTopic: 'Ch 22 · Trigonometry',
+        type: 'mcq',
+        prompt: 'Given that sin θ − cos θ = 0, where θ is the radian measure of an angle, which of the following could be true?\n\nI.   0 < θ < π/2\nII.  π/2 < θ < π\nIII. π < θ < 3π/2',
+        options: ['I only', 'II only', 'I and III only', 'I, II, and III'],
+        answer: 'C',
+        explanation: 'sin θ − cos θ = 0 means sin θ = cos θ, so tan θ = 1. Tangent is positive in Quadrants I (0 < θ < π/2, where θ = π/4) and III (π < θ < 3π/2, where θ = 5π/4). In Quadrant II, sin θ > 0 and cos θ < 0, so they cannot be equal.'
+      },
+
+      // ---------------- CHAPTER 23: READING DATA & GRAPHS (16 QUESTIONS) ----------------
+      {
+        id: 'ch23-q1',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Scatterplots',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 360 245" class="w-full max-w-md h-56">
+              <text x="195" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Commute Times (minutes)</text>
+              <!-- Gridlines x: 60..330 (0 to 90, 3px/min), y: 205..35 (0 to 90, ~1.89px/min) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="60" y1="35" x2="330" y2="35"/><line x1="60" y1="63" x2="330" y2="63"/>
+                <line x1="60" y1="92" x2="330" y2="92"/><line x1="60" y1="120" x2="330" y2="120"/>
+                <line x1="60" y1="148" x2="330" y2="148"/><line x1="60" y1="177" x2="330" y2="177"/>
+                <line x1="105" y1="35" x2="105" y2="205"/><line x1="150" y1="35" x2="150" y2="205"/>
+                <line x1="195" y1="35" x2="195" y2="205"/><line x1="240" y1="35" x2="240" y2="205"/>
+                <line x1="285" y1="35" x2="285" y2="205"/><line x1="330" y1="35" x2="330" y2="205"/>
+              </g>
+              <line x1="60" y1="205" x2="330" y2="205" stroke="#475569" stroke-width="1.5"/>
+              <line x1="60" y1="35" x2="60" y2="205" stroke="#475569" stroke-width="1.5"/>
+              <!-- Y labels -->
+              <g font-size="10" fill="#475569" text-anchor="end">
+                <text x="54" y="208">0</text><text x="54" y="180">15</text><text x="54" y="152">30</text>
+                <text x="54" y="123">45</text><text x="54" y="95">60</text><text x="54" y="67">75</text><text x="54" y="39">90</text>
+              </g>
+              <!-- X labels -->
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="60" y="218">0</text><text x="105" y="218">15</text><text x="150" y="218">30</text>
+                <text x="195" y="218">45</text><text x="240" y="218">60</text><text x="285" y="218">75</text><text x="330" y="218">90</text>
+              </g>
+              <text x="195" y="236" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Commute Time to Work (min)</text>
+              <text x="16" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b" transform="rotate(-90,16,120)">Time from Work (min)</text>
+              <!-- Points: A(25,60)->(135,92), B(37,40)->(171,129), C(45,80)->(195,54), D(80,20)->(300,167) -->
+              <circle cx="135" cy="92" r="5" fill="#4f46e5"/><text x="122" y="86" font-size="11" font-weight="bold" fill="#312e81">A</text>
+              <circle cx="171" cy="129" r="5" fill="#4f46e5"/><text x="158" y="123" font-size="11" font-weight="bold" fill="#312e81">B</text>
+              <circle cx="195" cy="54" r="5" fill="#4f46e5"/><text x="182" y="48" font-size="11" font-weight="bold" fill="#312e81">C</text>
+              <circle cx="300" cy="167" r="5" fill="#4f46e5"/><text x="288" y="160" font-size="11" font-weight="bold" fill="#312e81">D</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'For four work days, Alex plotted the commute time to work and the commute time from work in the grid above. For which of the four days was the total commute time to and from work the greatest?',
+        options: ['A', 'B', 'C', 'D'],
+        answer: 'C',
+        explanation: 'Add both coordinates (time to work + time from work) for each point:\n• A ≈ 25 + 60 = 85 min\n• B ≈ 37 + 40 = 77 min\n• C ≈ 45 + 80 = 125 min\n• D ≈ 80 + 20 = 100 min\nPoint C has the greatest total commute time (~125 minutes).'
+      },
+      {
+        id: 'ch23-q2',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Dual Line Graphs',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 245" class="w-full max-w-md h-56">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Voter Turnout in Elections (%)</text>
+              <!-- Legend -->
+              <line x1="90" y1="32" x2="112" y2="32" stroke="#1e293b" stroke-width="2.5"/><circle cx="101" cy="32" r="3.5" fill="#1e293b"/>
+              <text x="117" y="36" font-size="10" font-weight="600" fill="#1e293b">Presidential</text>
+              <line x1="205" y1="32" x2="227" y2="32" stroke="#0d9488" stroke-width="2.5"/><circle cx="216" cy="32" r="3.5" fill="#0d9488"/>
+              <text x="232" y="36" font-size="10" font-weight="600" fill="#0f766e">Congressional</text>
+              <!-- Grid y: 35% to 75% (y=200 down to y=50, 3.75px per %) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="50" x2="355" y2="50"/><line x1="55" y1="87.5" x2="355" y2="87.5"/>
+                <line x1="55" y1="125" x2="355" y2="125"/><line x1="55" y1="162.5" x2="355" y2="162.5"/>
+              </g>
+              <line x1="55" y1="200" x2="355" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="50" x2="55" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="10" fill="#475569" text-anchor="end">
+                <text x="48" y="203">35%</text><text x="48" y="166">45%</text><text x="48" y="128">55%</text>
+                <text x="48" y="91">65%</text><text x="48" y="53">75%</text>
+              </g>
+              <!-- X years: 1996(70), 1998(105), 2000(140), 2002(175), 2004(210), 2006(245), 2008(280), 2010(315) -->
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="70" y="215">1996</text><text x="105" y="215">1998</text><text x="140" y="215">2000</text><text x="175" y="215">2002</text>
+                <text x="210" y="215">2004</text><text x="245" y="215">2006</text><text x="280" y="215">2008</text><text x="315" y="215">2010</text>
+              </g>
+              <!-- Presidential: 1996:70(68.75), 2000:61(102.5), 2004:58(113.75), 2008:62(98.75) -->
+              <polyline points="70,68.75 140,102.5 210,113.75 280,98.75" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+              <circle cx="70" cy="68.75" r="4" fill="#1e293b"/><circle cx="140" cy="102.5" r="4" fill="#1e293b"/>
+              <circle cx="210" cy="113.75" r="4" fill="#1e293b"/><circle cx="280" cy="98.75" r="4" fill="#1e293b"/>
+              <!-- Congressional: 1998:45(162.5), 2002:46(158.75), 2006:50(143.75), 2010:45(162.5) -->
+              <polyline points="105,162.5 175,158.75 245,143.75 315,162.5" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+              <circle cx="105" cy="162.5" r="4" fill="#0d9488"/><circle cx="175" cy="158.75" r="4" fill="#0d9488"/>
+              <circle cx="245" cy="143.75" r="4" fill="#0d9488"/><circle cx="315" cy="162.5" r="4" fill="#0d9488"/>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above shows the voter turnout for each year a congressional election or a presidential election was held. In which two-year period was the difference in voter turnout between the congressional election and the presidential election the smallest?',
+        options: ['1996 to 1998', '2000 to 2002', '2004 to 2006', '2008 to 2010'],
+        answer: 'C',
+        explanation: 'Compare each presidential year with the next congressional year:\n• 1996 to 1998: 70% − 45% = 25%\n• 2000 to 2002: 61% − 46% = 15%\n• 2004 to 2006: 58% − 50% = 8% (Smallest)\n• 2008 to 2010: 62% − 45% = 17%'
+      },
+      {
+        id: 'ch23-q3',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Line Graphs',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 245" class="w-full max-w-md h-56">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Quarterly Ice Cream Sales ($ Millions)</text>
+              <!-- Y: 1.30 to 1.80 (y=190 to 40, 300px per 1.0) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="40" x2="360" y2="40"/><line x1="55" y1="70" x2="360" y2="70"/>
+                <line x1="55" y1="100" x2="360" y2="100"/><line x1="55" y1="130" x2="360" y2="130"/>
+                <line x1="55" y1="160" x2="360" y2="160"/>
+              </g>
+              <line x1="55" y1="190" x2="360" y2="190" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="40" x2="55" y2="190" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="193">1.30</text><text x="48" y="163">1.40</text><text x="48" y="133">1.50</text>
+                <text x="48" y="103">1.60</text><text x="48" y="73">1.70</text><text x="48" y="43">1.80</text>
+              </g>
+              <!-- Points: 2013 Q1..Q4, 2014 Q1..Q4 at x = 75, 113, 151, 189, 227, 265, 303, 341 -->
+              <!-- Values: 1.42(154), 1.66(82), 1.72(64), 1.36(172) | 1.44(148), 1.65(85), 1.73(61), 1.39(163) -->
+              <polyline points="75,154 113,82 151,64 189,172 227,148 265,85 303,61 341,163" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+              <g fill="#4f46e5">
+                <circle cx="75" cy="154" r="3.5"/><circle cx="113" cy="82" r="3.5"/><circle cx="151" cy="64" r="4.5" fill="#dc2626"/><circle cx="189" cy="172" r="3.5"/>
+                <circle cx="227" cy="148" r="3.5"/><circle cx="265" cy="85" r="3.5"/><circle cx="303" cy="61" r="4.5" fill="#dc2626"/><circle cx="341" cy="163" r="3.5"/>
+              </g>
+              <g font-size="8.5" fill="#475569" text-anchor="middle">
+                <text x="75" y="205">Jan-Mar</text><text x="75" y="216">2013</text>
+                <text x="113" y="205">Apr-Jun</text><text x="113" y="216">2013</text>
+                <text x="151" y="205" font-weight="bold" fill="#b91c1c">Jul-Sep</text><text x="151" y="216">2013</text>
+                <text x="189" y="205">Oct-Dec</text><text x="189" y="216">2013</text>
+                <text x="227" y="205">Jan-Mar</text><text x="227" y="216">2014</text>
+                <text x="265" y="205">Apr-Jun</text><text x="265" y="216">2014</text>
+                <text x="303" y="205" font-weight="bold" fill="#b91c1c">Jul-Sep</text><text x="303" y="216">2014</text>
+                <text x="341" y="205">Oct-Dec</text><text x="341" y="216">2014</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'According to the line graph above, ice cream sales were highest both in 2013 and in 2014 during which three-month period?',
+        options: ['January to March', 'April to June', 'July to September', 'October to December'],
+        answer: 'C',
+        explanation: 'In 2013, the peak occurs at the 3rd point (July to September, ~$1.72 million). In 2014, the peak occurs at the 7th point (July to September, ~$1.73 million).'
+      },
+      {
+        id: 'ch23-q4',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Percentages',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Average Precipitation in Kathmandu (mm)</text>
+              <!-- Y: 0 to 400 (y=195 down to 35, 0.4px per mm) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="35" x2="360" y2="35"/><line x1="55" y1="75" x2="360" y2="75"/>
+                <line x1="55" y1="115" x2="360" y2="115"/><line x1="55" y1="155" x2="360" y2="155"/>
+              </g>
+              <line x1="55" y1="195" x2="360" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="35" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">0</text><text x="48" y="158">100</text><text x="48" y="118">200</text>
+                <text x="48" y="78">300</text><text x="48" y="38">400</text>
+              </g>
+              <!-- Bars: May(120), Jun(250), Jul(370), Aug(330), Sep(150), Oct(60) -->
+              <g>
+                <rect x="70" y="147" width="32" height="48" fill="#94a3b8" rx="3"/><text x="86" y="210" font-size="10" text-anchor="middle">May</text>
+                <rect x="118" y="95" width="32" height="100" fill="#4f46e5" rx="3"/><text x="134" y="90" font-size="9.5" font-weight="bold" fill="#312e81" text-anchor="middle">250</text><text x="134" y="210" font-size="10" font-weight="bold" text-anchor="middle">Jun</text>
+                <rect x="166" y="47" width="32" height="148" fill="#94a3b8" rx="3"/><text x="182" y="210" font-size="10" text-anchor="middle">Jul</text>
+                <rect x="214" y="63" width="32" height="132" fill="#94a3b8" rx="3"/><text x="230" y="210" font-size="10" text-anchor="middle">Aug</text>
+                <rect x="262" y="135" width="32" height="60" fill="#0d9488" rx="3"/><text x="278" y="130" font-size="9.5" font-weight="bold" fill="#0f766e" text-anchor="middle">150</text><text x="278" y="210" font-size="10" font-weight="bold" text-anchor="middle">Sep</text>
+                <rect x="310" y="171" width="32" height="24" fill="#94a3b8" rx="3"/><text x="326" y="210" font-size="10" text-anchor="middle">Oct</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above shows the monthly precipitation in Kathmandu last year. According to the graph, the total precipitation in September was what percentage of the total precipitation in June?',
+        options: ['40%', '50%', '60%', '75%'],
+        answer: 'C',
+        explanation: 'From the graph, September precipitation = 150 mm and June precipitation = 250 mm. Percentage = (150 ÷ 250) × 100 = (3/5) × 100 = 60%.'
+      },
+      {
+        id: 'ch23-q5',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Paired Bars',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="195" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Population in 2010 (Millions)</text>
+              <!-- Legend -->
+              <rect x="115" y="27" width="12" height="10" fill="#4f46e5" rx="2"/><text x="132" y="36" font-size="10" font-weight="600">Actual</text>
+              <rect x="195" y="27" width="12" height="10" fill="#f59e0b" rx="2"/><text x="212" y="36" font-size="10" font-weight="600">Estimated</text>
+              <!-- Horizontal bars: x=105 to 345 (0 to 4.0M, 60px per million) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="165" y1="45" x2="165" y2="195"/><line x1="225" y1="45" x2="225" y2="195"/>
+                <line x1="285" y1="45" x2="285" y2="195"/><line x1="345" y1="45" x2="345" y2="195"/>
+              </g>
+              <line x1="105" y1="45" x2="105" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="105" y1="195" x2="345" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <!-- San Diego: Actual 1.3 (78px), Est 1.1 (66px) -->
+              <text x="98" y="70" font-size="10.5" font-weight="600" text-anchor="end">San Diego</text>
+              <rect x="105" y="54" width="78" height="13" fill="#4f46e5" rx="2"/><text x="187" y="64" font-size="9" fill="#312e81">1.3</text>
+              <rect x="105" y="69" width="66" height="13" fill="#f59e0b" rx="2"/><text x="175" y="79" font-size="9" fill="#b45309">1.1</text>
+              <!-- Chicago: Actual 2.7 (162px), Est 2.8 (168px) -->
+              <text x="98" y="120" font-size="10.5" font-weight="600" text-anchor="end">Chicago</text>
+              <rect x="105" y="104" width="162" height="13" fill="#4f46e5" rx="2"/><text x="271" y="114" font-size="9" fill="#312e81">2.7</text>
+              <rect x="105" y="119" width="168" height="13" fill="#f59e0b" rx="2"/><text x="277" y="129" font-size="9" fill="#b45309">2.8</text>
+              <!-- Los Angeles: Actual 3.8 (228px), Est 3.9 (234px) -->
+              <text x="98" y="170" font-size="10.5" font-weight="600" text-anchor="end">Los Angeles</text>
+              <rect x="105" y="154" width="228" height="13" fill="#4f46e5" rx="2"/><text x="337" y="164" font-size="9" fill="#312e81">3.8</text>
+              <rect x="105" y="169" width="234" height="13" fill="#f59e0b" rx="2"/><text x="343" y="179" font-size="9" fill="#b45309">3.9</text>
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="105" y="210">0</text><text x="165" y="210">1.0</text><text x="225" y="210">2.0</text><text x="285" y="210">3.0</text><text x="345" y="210">4.0</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'Researchers created the graph above to compare their population estimates with the actual populations of different cities in 2010. For which of the cities did the researchers underestimate the population?\n\nI. San Diego\nII. Chicago\nIII. Los Angeles',
+        options: ['I only', 'I and II only', 'II and III only', 'I, II, and III'],
+        answer: 'A',
+        explanation: 'Underestimate means the Estimated bar is shorter than the Actual bar:\n• San Diego: Estimated (1.1M) < Actual (1.3M) ✓\n• Chicago: Estimated (2.8M) > Actual (2.7M) ✗\n• Los Angeles: Estimated (3.9M) > Actual (3.8M) ✗\nOnly San Diego (I only) was underestimated.'
+      },
+      {
+        id: 'ch23-q6',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Trends',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Birth Rate (per 1,000 Women)</text>
+              <circle cx="115" cy="33" r="4" fill="none" stroke="#4f46e5" stroke-width="2"/><text x="124" y="37" font-size="10" font-weight="600">South Korea</text>
+              <circle cx="215" cy="33" r="4" fill="#0f172a"/><text x="224" y="37" font-size="10" font-weight="600">Japan</text>
+              <!-- Y: 10 to 45 (y=195 to 45, ~4.28px per unit) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="45" x2="355" y2="45"/><line x1="55" y1="88" x2="355" y2="88"/>
+                <line x1="55" y1="131" x2="355" y2="131"/><line x1="55" y1="174" x2="355" y2="174"/>
+              </g>
+              <line x1="55" y1="195" x2="355" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="45" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">10</text><text x="48" y="155">20</text><text x="48" y="112">30</text><text x="48" y="69">40</text>
+              </g>
+              <!-- Years 2006..2014 (x = 70, 105, 140, 175, 210, 245, 280, 315, 350) -->
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="70" y="210">2006</text><text x="140" y="210">2008</text><text x="210" y="210">2010</text>
+                <text x="280" y="210">2012</text><text x="350" y="210">2014</text>
+              </g>
+              <!-- South Korea: 40(66) -> 37 -> 34 -> 31 -> 28 -> 26 -> 24 -> 22 -> 20(152) -->
+              <polyline points="70,66 105,78 140,90 175,101 210,112 245,122 280,132 315,142 350,152" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+              <g fill="#ffffff" stroke="#4f46e5" stroke-width="2">
+                <circle cx="70" cy="66" r="3.5"/><circle cx="140" cy="90" r="3.5"/><circle cx="210" cy="112" r="3.5"/><circle cx="280" cy="132" r="3.5"/><circle cx="350" cy="152" r="3.5"/>
+              </g>
+              <!-- Japan: 27(122) -> 26 -> 25 -> 24 -> 23 -> 22.5 -> 22 -> 21.5 -> 21(148) -->
+              <polyline points="70,122 105,126 140,130 175,134 210,138 245,141 280,144 315,146 350,148" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              <g fill="#0f172a">
+                <circle cx="70" cy="122" r="3.5"/><circle cx="140" cy="130" r="3.5"/><circle cx="210" cy="138" r="3.5"/><circle cx="280" cy="144" r="3.5"/><circle cx="350" cy="148" r="3.5"/>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'Based on the graph, which of the following best describes the general trend in birth rates in South Korea and Japan from 2006 to 2014?',
+        options: [
+          'Each year, birth rates decreased in both South Korea and Japan.',
+          'Each year, birth rates increased in both South Korea and Japan.',
+          'Each year, birth rates increased in South Korea but decreased in Japan.',
+          'Each year, birth rates decreased in South Korea but increased in Japan.'
+        ],
+        answer: 'A',
+        explanation: 'Both lines slope steadily downward from 2006 to 2014 (South Korea falls from ~40 to ~20, and Japan falls from ~27 to ~21), meaning birth rates decreased in both countries.'
+      },
+      {
+        id: 'ch23-q7',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Scatterplots',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 245" class="w-full max-w-md h-56">
+              <text x="195" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Age vs. Hours of Sleep Required</text>
+              <!-- X: Age 10 to 70 (x=65 to 345, 4.67px/yr), Y: Sleep 5 to 10 hrs (y=200 to 40, 32px/hr) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="65" y1="40" x2="345" y2="40"/><line x1="65" y1="72" x2="345" y2="72"/>
+                <line x1="65" y1="104" x2="345" y2="104"/><line x1="65" y1="136" x2="345" y2="136"/>
+                <line x1="65" y1="168" x2="345" y2="168"/>
+                <line x1="112" y1="40" x2="112" y2="200"/><line x1="158" y1="40" x2="158" y2="200"/>
+                <line x1="205" y1="40" x2="205" y2="200"/><line x1="252" y1="40" x2="252" y2="200"/>
+                <line x1="298" y1="40" x2="298" y2="200"/><line x1="345" y1="40" x2="345" y2="200"/>
+              </g>
+              <line x1="65" y1="200" x2="345" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <line x1="65" y1="40" x2="65" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="10" fill="#475569" text-anchor="end">
+                <text x="58" y="203">5</text><text x="58" y="171">6</text><text x="58" y="139">7</text>
+                <text x="58" y="107">8</text><text x="58" y="75">9</text><text x="58" y="43">10</text>
+              </g>
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="65" y="215">10</text><text x="112" y="215">20</text><text x="158" y="215">30</text>
+                <text x="205" y="215">40</text><text x="252" y="215">50</text><text x="298" y="215">60</text><text x="345" y="215">70</text>
+              </g>
+              <text x="205" y="234" text-anchor="middle" font-size="11" font-weight="600">Age (years)</text>
+              <text x="20" y="120" text-anchor="middle" font-size="11" font-weight="600" transform="rotate(-90,20,120)">Hours of Sleep</text>
+              <!-- Scatter dots; lowest dot at Age 40 (x=205), Sleep 5.5 (y=184) -->
+              <g fill="#334155">
+                <circle cx="75" cy="56" r="4"/><circle cx="95" cy="88" r="4"/><circle cx="120" cy="72" r="4"/>
+                <circle cx="145" cy="104" r="4"/><circle cx="175" cy="120" r="4"/><circle cx="225" cy="136" r="4"/>
+                <circle cx="255" cy="104" r="4"/><circle cx="275" cy="168" r="4"/><circle cx="300" cy="168" r="4"/>
+                <circle cx="335" cy="136" r="4"/>
+              </g>
+              <circle cx="205" cy="184" r="5" fill="#dc2626"/>
+            </svg>
+          </div>
+        `,
+        prompt: 'In a certain study, researchers created the scatterplot above to summarize the ages of the participants and the number of hours of sleep they required each night. Which of the following is closest to the age, in years, of the participant who required the least amount of sleep each night?',
+        options: ['35', '40', '55', '60'],
+        answer: 'B',
+        explanation: 'The participant requiring the least amount of sleep corresponds to the lowest dot on the graph (at ~5.5 hours of sleep). Dropping straight down from that dot to the horizontal axis lands at 40 years old.'
+      },
+      {
+        id: 'ch23-q8',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Curve Maximums',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 245" class="w-full max-w-md h-56">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Weight of Delivery Truck (tons)</text>
+              <!-- Y: 10 to 32 tons (y=200 to 35, 7.5px/ton), X: 0 to 5 hrs (x=60 to 350, 58px/hr) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="60" y1="50" x2="350" y2="50"/><line x1="60" y1="80" x2="350" y2="80"/>
+                <line x1="60" y1="110" x2="350" y2="110"/><line x1="60" y1="140" x2="350" y2="140"/>
+                <line x1="60" y1="170" x2="350" y2="170"/>
+                <line x1="118" y1="35" x2="118" y2="200"/><line x1="176" y1="35" x2="176" y2="200"/>
+                <line x1="234" y1="35" x2="234" y2="200"/><line x1="292" y1="35" x2="292" y2="200"/>
+                <line x1="350" y1="35" x2="350" y2="200"/>
+              </g>
+              <line x1="60" y1="200" x2="350" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <line x1="60" y1="35" x2="60" y2="200" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="53" y="203">10</text><text x="53" y="173">14</text><text x="53" y="143">18</text>
+                <text x="53" y="113">22</text><text x="53" y="83">26</text><text x="53" y="53">30</text>
+              </g>
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="60" y="215">0</text><text x="118" y="215">1</text><text x="176" y="215">2</text>
+                <text x="234" y="215">3</text><text x="292" y="215">4</text><text x="350" y="215">5</text>
+              </g>
+              <text x="205" y="234" text-anchor="middle" font-size="11" font-weight="600">Hours since 9:00 A.M.</text>
+              <!-- Curve: t=0:16(155), t=1:24(95), t=1.8:24(95), t=2.7:30(50), t=3.5:20(125), t=5:16(155) -->
+              <path d="M 60,155 Q 95,95 118,95 L 165,95 Q 195,95 216,50 Q 245,95 265,125 Q 305,155 350,155" fill="none" stroke="#4f46e5" stroke-width="2.8"/>
+              <circle cx="216" cy="50" r="4.5" fill="#dc2626"/>
+            </svg>
+          </div>
+        `,
+        prompt: 'Starting at 9:00 A.M. each day, Musa picks up packages at various locations until his trailer truck reaches its maximum capacity. He then delivers all the packages that he picked up that day. The graph above shows the weight of his truck at different points during the day. What is the maximum weight Musa\'s truck can hold, in tons?',
+        options: ['14', '16', '24', '30'],
+        answer: 'D',
+        explanation: 'Musa loads the truck until it reaches maximum capacity, which corresponds to the highest peak of the curve. The peak occurs around 2.7 hours after 9:00 A.M. at 30 tons.'
+      },
+      {
+        id: 'ch23-q9',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Percent Change',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Annual Salt Production (Thousand Tons)</text>
+              <!-- Y: 0 to 45 (y=195 to 35, 3.55px/unit) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="53" x2="355" y2="53"/><line x1="55" y1="88" x2="355" y2="88"/>
+                <line x1="55" y1="124" x2="355" y2="124"/><line x1="55" y1="160" x2="355" y2="160"/>
+              </g>
+              <line x1="55" y1="195" x2="355" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="35" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">0</text><text x="48" y="163">10</text><text x="48" y="127">20</text>
+                <text x="48" y="91">30</text><text x="48" y="56">40</text>
+              </g>
+              <!-- 2009:20(124), 2010:40(53), 2011:30(88), 2012:15(142), 2013:20(124), 2014:25(106), 2015:35(71) -->
+              <polyline points="75,124 118,53 161,88 204,142 247,124 290,106 333,71" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+              <g fill="#0d9488">
+                <circle cx="75" cy="124" r="4"/><circle cx="118" cy="53" r="4"/><circle cx="161" cy="88" r="4"/>
+                <circle cx="204" cy="142" r="4"/><circle cx="247" cy="124" r="4"/><circle cx="290" cy="106" r="4"/><circle cx="333" cy="71" r="4"/>
+              </g>
+              <g font-size="9" fill="#0f766e" font-weight="bold" text-anchor="middle">
+                <text x="75" y="116">20</text><text x="118" y="45">40</text><text x="161" y="80">30</text>
+                <text x="204" y="134">15</text><text x="247" y="116">20</text><text x="290" y="98">25</text><text x="333" y="63">35</text>
+              </g>
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="75" y="210">2009</text><text x="118" y="210">2010</text><text x="161" y="210">2011</text>
+                <text x="204" y="210">2012</text><text x="247" y="210">2013</text><text x="290" y="210">2014</text><text x="333" y="210">2015</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'Based on the graph above, for which of the following two consecutive years was the percent increase in U.S. annual salt production the same as the percent decrease from 2010 to 2011?',
+        options: ['2009 to 2010', '2012 to 2013', '2013 to 2014', '2014 to 2015'],
+        answer: 'C',
+        explanation: 'First find the percent decrease from 2010 (40) to 2011 (30):\n(40 − 30) ÷ 40 × 100 = 10/40 × 100 = 25% decrease.\nNow check the percent increases:\n• 2009 to 2010: (40 − 20)/20 = 100%\n• 2012 to 2013: (20 − 15)/15 = 33.3%\n• 2013 to 2014: (25 − 20)/20 = 5/20 = 25% ✓\n• 2014 to 2015: (35 − 25)/25 = 40%'
+      },
+      {
+        id: 'ch23-q10',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Bar Graph Ratios',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 225" class="w-full max-w-md h-52">
+              <text x="205" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Average Mass of Brain (grams)</text>
+              <!-- X: 0 to 200g (x=95 to 345, 1.25px/g) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="145" y1="35" x2="145" y2="185"/><line x1="195" y1="35" x2="195" y2="185"/>
+                <line x1="245" y1="35" x2="245" y2="185"/><line x1="295" y1="35" x2="295" y2="185"/>
+                <line x1="345" y1="35" x2="345" y2="185"/>
+              </g>
+              <line x1="95" y1="35" x2="95" y2="185" stroke="#475569" stroke-width="1.5"/>
+              <line x1="95" y1="185" x2="345" y2="185" stroke="#475569" stroke-width="1.5"/>
+              <!-- Cat: 30g (37.5px), Dog: 72g (90px), Wolf: 120g (150px), Pig: 180g (225px) -->
+              <text x="88" y="58" font-size="10.5" font-weight="600" text-anchor="end">Cat</text>
+              <rect x="95" y="45" width="37.5" height="18" fill="#94a3b8" rx="3"/>
+              <text x="88" y="94" font-size="10.5" font-weight="600" text-anchor="end">Dog</text>
+              <rect x="95" y="81" width="90" height="18" fill="#94a3b8" rx="3"/>
+              <text x="88" y="130" font-size="10.5" font-weight="bold" fill="#312e81" text-anchor="end">Wolf</text>
+              <rect x="95" y="117" width="150" height="18" fill="#4f46e5" rx="3"/><text x="251" y="130" font-size="10" font-weight="bold" fill="#312e81">120</text>
+              <text x="88" y="166" font-size="10.5" font-weight="bold" fill="#0f766e" text-anchor="end">Pig</text>
+              <rect x="95" y="153" width="225" height="18" fill="#0d9488" rx="3"/><text x="326" y="166" font-size="10" font-weight="bold" fill="#0f766e">180</text>
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="95" y="200">0</text><text x="145" y="200">40</text><text x="195" y="200">80</text>
+                <text x="245" y="200">120</text><text x="295" y="200">160</text><text x="345" y="200">200</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'Based on the graph above, the average brain mass of a wolf is what fraction of the average brain mass of a pig?',
+        acceptedAnswers: ['2/3', '0.667', '0.67', '.667', '.67'],
+        displayAnswer: '2/3 (or 0.667)',
+        explanation: 'Wolf brain mass = 120 g and Pig brain mass = 180 g. Fraction = 120 ÷ 180 = 120/180 = 2/3 (≈ 0.667).'
+      },
+      {
+        id: 'ch23-q11',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Multi-Step Bars',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Video Game Console Sales in 2015 (Thousands)</text>
+              <!-- Y: 0 to 300 (y=195 to 35, 0.533px/unit) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="35" x2="355" y2="35"/><line x1="55" y1="62" x2="355" y2="62"/>
+                <line x1="55" y1="88" x2="355" y2="88"/><line x1="55" y1="115" x2="355" y2="115"/>
+                <line x1="55" y1="142" x2="355" y2="142"/><line x1="55" y1="168" x2="355" y2="168"/>
+              </g>
+              <line x1="55" y1="195" x2="355" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="35" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">0</text><text x="48" y="171">50</text><text x="48" y="145">100</text>
+                <text x="48" y="118">150</text><text x="48" y="91">200</text><text x="48" y="65">250</text><text x="48" y="38">300</text>
+              </g>
+              <!-- Bars: A=250(133.3), B=225(120), C=100(53.3), D=125(66.7), E=50(26.7) -->
+              <g text-anchor="middle" font-size="10">
+                <rect x="75" y="61.7" width="36" height="133.3" fill="#4f46e5" rx="3"/><text x="93" y="56" font-weight="bold">250</text><text x="93" y="210" font-weight="bold">A ($100)</text>
+                <rect x="133" y="75" width="36" height="120" fill="#0d9488" rx="3"/><text x="151" y="69" font-weight="bold">225</text><text x="151" y="210" font-weight="bold">B ($150)</text>
+                <rect x="191" y="141.7" width="36" height="53.3" fill="#64748b" rx="3"/><text x="209" y="136" font-weight="bold">100</text><text x="209" y="210" font-weight="bold">C ($200)</text>
+                <rect x="249" y="128.3" width="36" height="66.7" fill="#64748b" rx="3"/><text x="267" y="122" font-weight="bold">125</text><text x="267" y="210" font-weight="bold">D ($250)</text>
+                <rect x="307" y="168.3" width="36" height="26.7" fill="#64748b" rx="3"/><text x="325" y="162" font-weight="bold">50</text><text x="325" y="210" font-weight="bold">E ($300)</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above shows the number of units sold in 2015 for five different video game consoles. The prices of consoles A, B, C, D, and E are $100, $150, $200, $250, and $300, respectively. Which of the five consoles generated the most total revenue?',
+        options: ['A', 'B', 'D', 'E'],
+        answer: 'B',
+        explanation: 'Total Revenue = Units Sold × Price per Unit:\n• Console A: 250,000 × $100 = $25,000,000\n• Console B: 225,000 × $150 = $33,750,000 (Highest)\n• Console C: 100,000 × $200 = $20,000,000\n• Console D: 125,000 × $250 = $31,250,000\n• Console E: 50,000 × $300 = $15,000,000'
+      },
+      {
+        id: 'ch23-q12',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Two Data Series',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Quarterly Company Profits ($ Millions)</text>
+              <circle cx="110" cy="33" r="4" fill="none" stroke="#4f46e5" stroke-width="2"/><text x="119" y="37" font-size="10" font-weight="600">Company X</text>
+              <circle cx="210" cy="33" r="4" fill="#0d9488"/><text x="219" y="37" font-size="10" font-weight="600">Company Y</text>
+              <!-- Y: 0 to 24M (y=195 to 45, 6.25px/M) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="45" x2="345" y2="45"/><line x1="55" y1="82.5" x2="345" y2="82.5"/>
+                <line x1="55" y1="120" x2="345" y2="120"/><line x1="55" y1="157.5" x2="345" y2="157.5"/>
+              </g>
+              <line x1="55" y1="195" x2="345" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="45" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">0</text><text x="48" y="160">6</text><text x="48" y="123">12</text>
+                <text x="48" y="85">18</text><text x="48" y="48">24</text>
+              </g>
+              <!-- X: Q1(95), Q2(165), Q3(235), Q4(305) -->
+              <!-- Company X: Q1:9(138.75), Q2:6(157.5), Q3:12(120), Q4:20(70) -->
+              <polyline points="95,138.75 165,157.5 235,120 305,70" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+              <g fill="#ffffff" stroke="#4f46e5" stroke-width="2.2">
+                <circle cx="95" cy="138.75" r="4.5"/><circle cx="165" cy="157.5" r="4.5"/><circle cx="235" cy="120" r="4.5"/><circle cx="305" cy="70" r="4.5"/>
+              </g>
+              <!-- Company Y: Q1:3(176.25), Q2:4(170), Q3:6(157.5), Q4:12(120) -->
+              <polyline points="95,176.25 165,170 235,157.5 305,120" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+              <g fill="#0d9488">
+                <circle cx="95" cy="176.25" r="4.5"/><circle cx="165" cy="170" r="4.5"/><circle cx="235" cy="157.5" r="4.5"/><circle cx="305" cy="120" r="4.5"/>
+              </g>
+              <g font-size="10" fill="#475569" text-anchor="middle" font-weight="600">
+                <text x="95" y="212">Quarter 1</text><text x="165" y="212">Quarter 2</text>
+                <text x="235" y="212">Quarter 3</text><text x="305" y="212">Quarter 4</text>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'The line graph above shows the quarterly profits for Company X and Company Y. In which quarter was Company X\'s profit twice Company Y\'s profit?',
+        options: ['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4'],
+        answer: 'C',
+        explanation: 'Compare Company X with 2 × Company Y in each quarter:\n• Q1: X = 9, Y = 3 (3 times, not twice)\n• Q2: X = 6, Y = 4 (1.5 times)\n• Q3: X = 12, Y = 6 → 12 = 2 × 6 ✓\n• Q4: X = 20, Y = 12 (not twice)'
+      },
+      {
+        id: 'ch23-q13',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Grouped Bars',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">State Health Care Spending ($ Billions)</text>
+              <rect x="85" y="27" width="12" height="10" fill="#4f46e5" rx="2"/><text x="102" y="36" font-size="10" font-weight="600">Hospital Care</text>
+              <rect x="195" y="27" width="12" height="10" fill="#0d9488" rx="2"/><text x="212" y="36" font-size="10" font-weight="600">Prescription Drugs</text>
+              <!-- Y: 0 to 16B (y=195 to 45, 9.375px/B) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="54.4" x2="355" y2="54.4"/><line x1="55" y1="101.2" x2="355" y2="101.2"/>
+                <line x1="55" y1="148.1" x2="355" y2="148.1"/>
+              </g>
+              <line x1="55" y1="195" x2="355" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="45" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">0</text><text x="48" y="151">5</text><text x="48" y="104">10</text><text x="48" y="57">15</text>
+              </g>
+              <!-- Alabama: 15 & 2.5 -->
+              <rect x="75" y="54.4" width="22" height="140.6" fill="#4f46e5" rx="2"/>
+              <rect x="99" y="171.6" width="22" height="23.4" fill="#0d9488" rx="2"/>
+              <text x="98" y="212" font-size="10" font-weight="600" text-anchor="middle">Alabama</text>
+              <!-- Alaska: 7.5 & 7.5 -->
+              <rect x="148" y="124.7" width="22" height="70.3" fill="#4f46e5" rx="2"/>
+              <rect x="172" y="124.7" width="22" height="70.3" fill="#0d9488" rx="2"/>
+              <text x="171" y="212" font-size="10" font-weight="600" text-anchor="middle">Alaska</text>
+              <!-- Arizona: 12.5 & 7.5 -->
+              <rect x="221" y="77.8" width="22" height="117.2" fill="#4f46e5" rx="2"/>
+              <rect x="245" y="124.7" width="22" height="70.3" fill="#0d9488" rx="2"/>
+              <text x="244" y="212" font-size="10" font-weight="bold" fill="#312e81" text-anchor="middle">Arizona</text>
+              <!-- Arkansas: 10 & 5 -->
+              <rect x="294" y="101.2" width="22" height="93.8" fill="#4f46e5" rx="2"/>
+              <rect x="318" y="148.1" width="22" height="46.9" fill="#0d9488" rx="2"/>
+              <text x="317" y="212" font-size="10" font-weight="600" text-anchor="middle">Arkansas</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'Based on the graph above, which state had the highest combined hospital care and prescription drug spending?',
+        options: ['Alabama', 'Alaska', 'Arizona', 'Arkansas'],
+        answer: 'C',
+        explanation: 'Add both bars for each state:\n• Alabama: 15 + 2.5 = $17.5 billion\n• Alaska: 7.5 + 7.5 = $15.0 billion\n• Arizona: 12.5 + 7.5 = $20.0 billion (Highest)\n• Arkansas: 10 + 5 = $15.0 billion'
+      },
+      {
+        id: 'ch23-q14',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Rate × Time',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Calls Answered per Hour During 7-Hour Shift</text>
+              <!-- Y: 0 to 10 calls/hr (y=195 to 40, 15.5px/unit), X: 0 to 7 hrs (x=60 to 340, 40px/hr) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="60" y1="40" x2="340" y2="40"/><line x1="60" y1="71" x2="340" y2="71"/>
+                <line x1="60" y1="102" x2="340" y2="102"/><line x1="60" y1="133" x2="340" y2="133"/>
+                <line x1="60" y1="164" x2="340" y2="164"/>
+                <line x1="100" y1="40" x2="100" y2="195"/><line x1="140" y1="40" x2="140" y2="195"/>
+                <line x1="180" y1="40" x2="180" y2="195"/><line x1="220" y1="40" x2="220" y2="195"/>
+                <line x1="260" y1="40" x2="260" y2="195"/><line x1="300" y1="40" x2="300" y2="195"/>
+                <line x1="340" y1="40" x2="340" y2="195"/>
+              </g>
+              <line x1="60" y1="195" x2="340" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="60" y1="40" x2="60" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="53" y="198">0</text><text x="53" y="167">2</text><text x="53" y="136">4</text>
+                <text x="53" y="105">6</text><text x="53" y="74">8</text><text x="53" y="43">10</text>
+              </g>
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="60" y="210">0</text><text x="100" y="210">1</text><text x="140" y="210">2</text><text x="180" y="210">3</text>
+                <text x="220" y="210">4</text><text x="260" y="210">5</text><text x="300" y="210">6</text><text x="340" y="210">7</text>
+              </g>
+              <text x="200" y="228" text-anchor="middle" font-size="11" font-weight="600">Hours Worked</text>
+              <!-- Segments: 0-2h: 4/hr (y=133), 2-5h: 8/hr (y=71), 5-7h: 6/hr (y=102) -->
+              <line x1="60" y1="133" x2="140" y2="133" stroke="#4f46e5" stroke-width="3.2"/>
+              <line x1="140" y1="71" x2="260" y2="71" stroke="#4f46e5" stroke-width="3.2"/>
+              <line x1="260" y1="102" x2="340" y2="102" stroke="#4f46e5" stroke-width="3.2"/>
+              <g fill="#4f46e5">
+                <circle cx="60" cy="133" r="3.5"/><circle cx="140" cy="133" r="3.5"/>
+                <circle cx="140" cy="71" r="3.5"/><circle cx="260" cy="71" r="3.5"/>
+                <circle cx="260" cy="102" r="3.5"/><circle cx="340" cy="102" r="3.5"/>
+              </g>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above shows the rate, in calls answered per hour, at which a customer service representative answered calls during a 7-hour shift. What was the total number of calls answered during the 7-hour shift?',
+        acceptedAnswers: ['44'],
+        displayAnswer: '44',
+        explanation: 'Multiply rate × hours for each flat segment:\n• Hours 0 to 2 (2 hours): 4 calls/hr × 2 hr = 8 calls\n• Hours 2 to 5 (3 hours): 8 calls/hr × 3 hr = 24 calls\n• Hours 5 to 7 (2 hours): 6 calls/hr × 2 hr = 12 calls\nTotal = 8 + 24 + 12 = 44 calls.'
+      },
+      {
+        id: 'ch23-q15',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Recovery Curves',
+        type: 'mcq',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Blood Glucose Level After Meals (mg/dL)</text>
+              <!-- Y: 100 to 220 (y=195 to 40, 1.29px/unit), X: 0 to 9 hrs (x=55 to 355, 33.3px/hr) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="55" y1="40" x2="355" y2="40"/><line x1="55" y1="91.7" x2="355" y2="91.7"/>
+                <line x1="55" y1="143.3" x2="355" y2="143.3"/>
+                <line x1="88.3" y1="40" x2="88.3" y2="195"/><line x1="121.7" y1="40" x2="121.7" y2="195"/>
+                <line x1="155" y1="40" x2="155" y2="195"/><line x1="188.3" y1="40" x2="188.3" y2="195"/>
+                <line x1="221.7" y1="40" x2="221.7" y2="195"/><line x1="255" y1="40" x2="255" y2="195"/>
+                <line x1="288.3" y1="40" x2="288.3" y2="195"/><line x1="321.7" y1="40" x2="321.7" y2="195"/>
+              </g>
+              <line x1="55" y1="143.3" x2="355" y2="143.3" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="55" y1="195" x2="355" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="55" y1="40" x2="55" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="48" y="198">100</text><text x="48" y="146">140</text><text x="48" y="95">180</text><text x="48" y="43">220</text>
+              </g>
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="55" y="210">0</text><text x="88.3" y="210">1</text><text x="121.7" y="210">2</text><text x="155" y="210">3</text>
+                <text x="188.3" y="210">4</text><text x="221.7" y="210">5</text><text x="255" y="210">6</text><text x="288.3" y="210">7</text><text x="321.7" y="210">8</text>
+              </g>
+              <text x="205" y="228" text-anchor="middle" font-size="11" font-weight="600">Hours Since Breakfast (8:00 A.M.)</text>
+              <!-- Breakfast: t=0(55,143.3) -> peak t=1(88.3,66) -> back to 140 at t=2.5(138.3,143.3) -> flat to t=4(188.3,143.3) -->
+              <!-- Lunch: t=4(188.3,143.3) -> peak t=5.5(238.3,53) -> back to 140 at t=8(321.7,143.3) -->
+              <path d="M 55,143.3 Q 72,66 88.3,66 Q 112,66 138.3,143.3 L 188.3,143.3 Q 212,53 238.3,53 Q 278,53 321.7,143.3" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+              <text x="88" y="56" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Breakfast</text>
+              <text x="238" y="45" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Lunch</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above tracks a patient\'s blood glucose level after eating breakfast at 8:00 A.M. (hour 0) and lunch at 12:00 P.M. (hour 4). How many hours longer did it take for the patient\'s blood glucose level to return to its starting level (140 mg/dL) after lunch than after breakfast?',
+        options: ['1.5 hours', '2.5 hours', '4.0 hours', '5.5 hours'],
+        answer: 'A',
+        explanation: '• Breakfast recovery: starts at hour 0 (140 mg/dL) and returns to 140 mg/dL at hour 2.5 → 2.5 hours.\n• Lunch recovery: starts at hour 4 (140 mg/dL) and returns to 140 mg/dL at hour 8 → 8 − 4 = 4.0 hours.\nDifference = 4.0 − 2.5 = 1.5 hours.'
+      },
+      {
+        id: 'ch23-q16',
+        chapter: 'Chapter 23: Reading Data',
+        shortTopic: 'Ch 23 · Unit Rates',
+        type: 'grid',
+        stimulus: `
+          <div class="flex justify-center">
+            <svg viewBox="0 0 380 235" class="w-full max-w-md h-52">
+              <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Car X Gas Mileage (miles per gallon)</text>
+              <!-- Y: 10 to 35 mpg (y=195 to 40, 6.2px/mpg), X: 10 to 70 mph (x=60 to 345, 4.75px/mph) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="60" y1="40" x2="345" y2="40"/><line x1="60" y1="71" x2="345" y2="71"/>
+                <line x1="60" y1="102" x2="345" y2="102"/><line x1="60" y1="133" x2="345" y2="133"/>
+                <line x1="60" y1="164" x2="345" y2="164"/>
+                <line x1="107.5" y1="40" x2="107.5" y2="195"/><line x1="155" y1="40" x2="155" y2="195"/>
+                <line x1="202.5" y1="40" x2="202.5" y2="195"/><line x1="250" y1="40" x2="250" y2="195"/>
+                <line x1="297.5" y1="40" x2="297.5" y2="195"/>
+              </g>
+              <line x1="60" y1="195" x2="345" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <line x1="60" y1="40" x2="60" y2="195" stroke="#475569" stroke-width="1.5"/>
+              <g font-size="9.5" fill="#475569" text-anchor="end">
+                <text x="53" y="198">10</text><text x="53" y="167">15</text><text x="53" y="136">20</text>
+                <text x="53" y="105">25</text><text x="53" y="74">30</text><text x="53" y="43">35</text>
+              </g>
+              <g font-size="9.5" fill="#475569" text-anchor="middle">
+                <text x="60" y="210">10</text><text x="107.5" y="210">20</text><text x="155" y="210">30</text>
+                <text x="202.5" y="210">40</text><text x="250" y="210">50</text><text x="297.5" y="210">60</text><text x="345" y="210">70</text>
+              </g>
+              <text x="202" y="228" text-anchor="middle" font-size="11" font-weight="600">Speed (miles per hour)</text>
+              <!-- Curve: 15mph:18, 30mph:25(155,102), 55mph:33(273.75,52.4), 70mph:27(345,89.6) -->
+              <path d="M 83.75,145.4 Q 120,115 155,102 Q 220,65 273.75,52.4 Q 315,65 345,89.6" fill="none" stroke="#0d9488" stroke-width="2.8"/>
+              <circle cx="155" cy="102" r="4.5" fill="#4f46e5"/>
+              <text x="148" y="92" font-size="9.5" font-weight="bold" fill="#312e81" text-anchor="end">(30, 25)</text>
+            </svg>
+          </div>
+        `,
+        prompt: 'The graph above shows the gas mileage of Car X at different constant speeds. How many gallons of gas does Car X need to travel for 5 hours at a constant speed of 30 miles per hour?',
+        acceptedAnswers: ['6'],
+        displayAnswer: '6',
+        explanation: '1. Total distance = 30 miles/hour × 5 hours = 150 miles.\n2. At a speed of 30 mph, the graph shows fuel efficiency = 25 miles per gallon.\n3. Gallons needed = 150 miles ÷ 25 miles/gallon = 6 gallons.'
+      },
+
+      // ---------------- CHAPTER 24: PROBABILITY (15 QUESTIONS) ----------------
+      {
+        id: 'ch24-q1',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Violation Type</th><th>Speeding</th><th>Stop sign</th><th>Parking</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Truck</td><td>68</td><td>39</td><td>17</td><td>124</td></tr>
+              <tr><td>Car</td><td>83</td><td>51</td><td>26</td><td>160</td></tr>
+              <tr class="total-row"><td>Total</td><td>151</td><td>90</td><td>43</td><td>284</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'A district police department records driving violations by type and vehicle in the table above. According to the record, which of the following is closest to the proportion of stop sign violations committed by truck drivers?',
+        options: ['0.137', '0.315', '0.433', '0.567'],
+        answer: 'C',
+        explanation: 'Group under consideration: all stop sign violations = 90. Target group: stop sign violations committed by truck drivers = 39. Proportion = 39 ÷ 90 ≈ 0.433.'
+      },
+      {
+        id: 'ch24-q2',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <p class="text-xs font-semibold text-slate-600 mb-2">California Construction Workers by Years of Experience</p>
+          <table class="math-table">
+            <thead>
+              <tr><th>Occupation</th><th>1 yr</th><th>2 yrs</th><th>3 yrs</th><th>4 yrs</th><th>5+ yrs</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Painter</td><td>22,491</td><td>26,973</td><td>29,086</td><td>33,861</td><td>37,061</td><td>149,472</td></tr>
+              <tr><td>Roofer</td><td>23,908</td><td>27,634</td><td>30,932</td><td>34,146</td><td>39,718</td><td>156,338</td></tr>
+              <tr><td>Welder</td><td>27,062</td><td>29,812</td><td>32,784</td><td>36,902</td><td>42,680</td><td>169,240</td></tr>
+              <tr><td>Plumber</td><td>28,637</td><td>33,119</td><td>36,670</td><td>40,083</td><td>45,376</td><td>183,885</td></tr>
+              <tr><td>Carpenter</td><td>24,396</td><td>28,806</td><td>34,867</td><td>37,418</td><td>43,922</td><td>169,409</td></tr>
+              <tr class="total-row"><td>Total</td><td>126,494</td><td>146,344</td><td>164,339</td><td>182,410</td><td>208,757</td><td>828,344</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'Based on the table, if a plumber in California is chosen at random, which of the following is closest to the probability that the plumber has at least four years of experience?',
+        options: ['0.10', '0.22', '0.25', '0.46'],
+        answer: 'D',
+        explanation: 'Group under consideration: all plumbers = 183,885. Target group: plumbers with 4 or 5+ years of experience = 40,083 + 45,376 = 85,459. Probability = 85,459 ÷ 183,885 ≈ 0.465, closest to 0.46.'
+      },
+      {
+        id: 'ch24-q3',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <p class="text-xs font-semibold text-slate-600 mb-2">California Construction Workers by Years of Experience</p>
+          <table class="math-table">
+            <thead>
+              <tr><th>Occupation</th><th>1 yr</th><th>2 yrs</th><th>3 yrs</th><th>4 yrs</th><th>5+ yrs</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Painter</td><td>22,491</td><td>26,973</td><td>29,086</td><td>33,861</td><td>37,061</td><td>149,472</td></tr>
+              <tr><td>Roofer</td><td>23,908</td><td>27,634</td><td>30,932</td><td>34,146</td><td>39,718</td><td>156,338</td></tr>
+              <tr><td>Welder</td><td>27,062</td><td>29,812</td><td>32,784</td><td>36,902</td><td>42,680</td><td>169,240</td></tr>
+              <tr><td>Plumber</td><td>28,637</td><td>33,119</td><td>36,670</td><td>40,083</td><td>45,376</td><td>183,885</td></tr>
+              <tr><td>Carpenter</td><td>24,396</td><td>28,806</td><td>34,867</td><td>37,418</td><td>43,922</td><td>169,409</td></tr>
+              <tr class="total-row"><td>Total</td><td>126,494</td><td>146,344</td><td>164,339</td><td>182,410</td><td>208,757</td><td>828,344</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'If a worker with at least four years of experience is chosen at random from those included in the table, which of the following is closest to the probability that the person is a plumber?',
+        options: ['0.10', '0.22', '0.25', '0.46'],
+        answer: 'B',
+        explanation: 'Group under consideration: workers with at least 4 years of experience = 182,410 + 208,757 = 391,167. Target group: plumbers with at least 4 years = 40,083 + 45,376 = 85,459. Probability = 85,459 ÷ 391,167 ≈ 0.218, closest to 0.22.'
+      },
+      {
+        id: 'ch24-q4',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Color</th><th>Red</th><th>Blue</th><th>Black</th><th>White</th><th>Silver</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Percent</td><td>20%</td><td>33%</td><td>10%</td><td>14%</td><td>—</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'A car manufacturer produces cars in red, blue, black, white, and silver. The incomplete table above shows the percentage of cars it produces in each color. If a car from the manufacturer is chosen at random, what is the probability that the car\'s color is red or silver?',
+        options: ['23%', '33%', '37%', '43%'],
+        answer: 'D',
+        explanation: 'All colors sum to 100%, so Silver = 100% − (20% + 33% + 10% + 14%) = 23%. Red or silver = 20% + 23% = 43%.'
+      },
+      {
+        id: 'ch24-q5',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Team Status</th><th>Won</th><th>Lost</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Underdog</td><td>10</td><td>35</td><td>45</td></tr>
+              <tr><td>Favorite</td><td>25</td><td>5</td><td>30</td></tr>
+              <tr class="total-row"><td>Total</td><td>35</td><td>40</td><td>75</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The table above shows the results of a baseball team, categorized by whether the team was considered the favorite (expected to win) in the game or the underdog (expected to lose). What fraction of the games in which the team was considered the underdog did the team win?',
+        options: ['2 / 5', '2 / 7', '2 / 9', '2 / 15'],
+        answer: 'C',
+        explanation: 'Group under consideration: underdog games = 45. Target group: underdog games won = 10. Fraction = 10 ÷ 45 = 2/9.'
+      },
+      {
+        id: 'ch24-q6',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Item</th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Box springs</td><td>35</td><td>40</td><td>—</td><td>55</td><td>—</td></tr>
+              <tr><td>Mattresses</td><td>47</td><td>61</td><td>68</td><td>—</td><td>198</td></tr>
+              <tr class="total-row"><td>Total</td><td>82</td><td>101</td><td>88</td><td>77</td><td>348</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'A store manager summarizes the number of box spring and mattress units sold over four weeks at a bedding store in the incomplete table above. Weeks 2 and 3 accounted for what fraction of all box spring units sold?',
+        options: ['2 / 15', '4 / 15', '2 / 5', '4 / 5'],
+        answer: 'C',
+        explanation: 'Week 3 box springs = Week 3 total − Week 3 mattresses = 88 − 68 = 20. Total box springs = 35 + 40 + 20 + 55 = 150. Weeks 2 and 3 box springs = 40 + 20 = 60. Fraction = 60 ÷ 150 = 2/5.'
+      },
+      {
+        id: 'ch24-q7',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Country</th><th>Gold</th><th>Silver</th><th>Bronze</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>USA</td><td>46</td><td>29</td><td>29</td><td>104</td></tr>
+              <tr><td>China</td><td>38</td><td>27</td><td>23</td><td>88</td></tr>
+              <tr><td>Russia</td><td>24</td><td>26</td><td>32</td><td>82</td></tr>
+              <tr><td>Great Britain</td><td>29</td><td>17</td><td>19</td><td>65</td></tr>
+              <tr><td>Germany</td><td>11</td><td>19</td><td>14</td><td>44</td></tr>
+              <tr class="total-row"><td>Total</td><td>148</td><td>118</td><td>117</td><td>383</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The table above shows the distribution of medals awarded at the 2012 London Summer Olympics. If an Olympic medalist is to be chosen at random from one of the countries in the table, which country gives the highest probability of selecting a Bronze medalist?',
+        options: ['USA', 'Russia', 'Great Britain', 'Germany'],
+        answer: 'B',
+        explanation: 'Compare Bronze ÷ Country Total: USA = 29/104 ≈ 0.279, Russia = 32/82 ≈ 0.390, Great Britain = 19/65 ≈ 0.292, Germany = 14/44 ≈ 0.318. Russia has the highest probability (0.390).'
+      },
+      {
+        id: 'ch24-q8',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <p class="text-xs font-semibold text-slate-600 mb-2">Number of Fish Species</p>
+          <table class="math-table">
+            <thead>
+              <tr><th>Region</th><th>Cartilaginous</th><th>Bony</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Philippines</td><td>400</td><td>800</td></tr>
+              <tr><td>New Caledonia</td><td>300</td><td>1,200</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'All fish can be categorized as either cartilaginous or bony. The data in the table above were produced by biologists studying the fish species in the Philippines and New Caledonia. Assuming that each fish species has an equal chance of being caught, the probability of catching a cartilaginous fish in the Philippines is how much greater than the probability of catching one in New Caledonia?',
+        options: ['2 / 15', '1 / 4', '3 / 10', '1 / 3'],
+        answer: 'A',
+        explanation: 'Philippines: 400 ÷ (400 + 800) = 400/1200 = 1/3. New Caledonia: 300 ÷ (300 + 1200) = 300/1500 = 1/5. Difference = 1/3 − 1/5 = 5/15 − 3/15 = 2/15.'
+      },
+      {
+        id: 'ch24-q9',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Region</th><th>Lightning-caused fires</th><th>Human-caused fires</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>East Africa</td><td>—</td><td>65</td><td>—</td></tr>
+              <tr><td>South Africa</td><td>30</td><td>—</td><td>—</td></tr>
+              <tr class="total-row"><td>Total</td><td>—</td><td>135</td><td>220</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The incomplete table above summarizes the number of wildfires that occurred in two regions of Africa in 2014 by cause. Based on the table, what fraction of all wildfires in East Africa in 2014 were human-caused?',
+        options: ['11 / 24', '13 / 27', '13 / 24', '11 / 15'],
+        answer: 'C',
+        explanation: 'South Africa human-caused = 135 − 65 = 70. South Africa total = 30 + 70 = 100. East Africa total = 220 − 100 = 120. Fraction of East Africa fires that were human-caused = 65 ÷ 120 = 13/24.'
+      },
+      {
+        id: 'ch24-q10',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Assembly Line</th><th>Defective</th><th>Not defective</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Assembly Line A</td><td>300</td><td>5,700</td><td>6,000</td></tr>
+              <tr><td>Assembly Line B</td><td>500</td><td>3,500</td><td>4,000</td></tr>
+              <tr class="total-row"><td>Total</td><td>800</td><td>9,200</td><td>10,000</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'A manufacturer uses two assembly lines to produce units. The results of each assembly line\'s quality control are shown in the table above. If a unit from the manufacturer turns out to be defective, what is the probability that it was produced by Assembly Line A?',
+        options: ['5%', '37.5%', '60%', '62.5%'],
+        answer: 'B',
+        explanation: 'Group under consideration: defective units = 800. Target group: defective units from Assembly Line A = 300. Probability = 300 ÷ 800 = 3/8 = 37.5%.'
+      },
+      {
+        id: 'ch24-q11',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <p class="text-xs font-semibold text-slate-600 mb-2">Type of Residence</p>
+          <table class="math-table">
+            <thead>
+              <tr><th>Family members</th><th>Apartment</th><th>Duplex</th><th>Single residence</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>10</td><td>22</td><td>3</td><td>35</td></tr>
+              <tr><td>2</td><td>20</td><td>12</td><td>13</td><td>45</td></tr>
+              <tr><td>3</td><td>8</td><td>8</td><td>12</td><td>28</td></tr>
+              <tr><td>4 or more</td><td>8</td><td>4</td><td>18</td><td>30</td></tr>
+              <tr class="total-row"><td>Total</td><td>46</td><td>46</td><td>46</td><td>138</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The table above summarizes the distribution of living situations for residences in a neighborhood. If a duplex in the neighborhood is to be inspected at random, what is the probability that the residence is occupied by no more than 2 family members?',
+        options: ['2 / 23', '6 / 23', '17 / 69', '17 / 23'],
+        answer: 'D',
+        explanation: 'Group under consideration: all duplexes = 46. Target group: duplexes with 1 or 2 family members = 22 + 12 = 34. Probability = 34 ÷ 46 = 17/23.'
+      },
+      {
+        id: 'ch24-q12',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Area</th><th>Number of soil samples</th><th>Percent of samples with Chemical A</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Area A</td><td>450</td><td>8%</td></tr>
+              <tr><td>Area B</td><td>550</td><td>6%</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The data in the table above were produced by ecologists who collected soil samples from two areas to determine whether they were contaminated with Chemical A. Based on the table, what proportion of the soil samples were contaminated with Chemical A?',
+        options: ['0.067', '0.069', '0.070', '0.072'],
+        answer: 'B',
+        explanation: 'Area A contaminated = 0.08 × 450 = 36. Area B contaminated = 0.06 × 550 = 33. Total contaminated = 36 + 33 = 69 out of 450 + 550 = 1,000 samples. Proportion = 69 ÷ 1,000 = 0.069.'
+      },
+      {
+        id: 'ch24-q13',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Patient Status</th><th>Test negative</th><th>Test positive</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Has virus</td><td>30</td><td>370</td><td>400</td></tr>
+              <tr><td>Does not have virus</td><td>550</td><td>50</td><td>600</td></tr>
+              <tr class="total-row"><td>Total</td><td>580</td><td>420</td><td>1,000</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The table above shows the results of a test that is designed to give a positive indicator when patients are infected with a certain virus and a negative indicator when they are not infected. According to the results, what is the probability that the test gives the incorrect indicator?',
+        options: ['5%', '8%', '10%', '12%'],
+        answer: 'B',
+        explanation: 'Incorrect indicators are false negatives (has virus, test negative = 30) plus false positives (does not have virus, test positive = 50). Total incorrect = 30 + 50 = 80 out of 1,000 patients = 80/1,000 = 8%.'
+      },
+      {
+        id: 'ch24-q14',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'mcq',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Treatment</th><th>Cured</th><th>Not cured</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Drug</td><td>90</td><td>25</td></tr>
+              <tr><td>Sugar Pill</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The incomplete table above shows the results of a study in which doctors gave patients experiencing back pain either a drug or a sugar pill. Three times as many patients were cured from the drug than from the sugar pill. For every 2 patients cured by the sugar pill, 5 patients were not cured by the sugar pill. According to the results, if a patient is given a sugar pill, what is the probability that the person will be cured of back pain?',
+        options: ['1 / 4', '2 / 7', '3 / 10', '2 / 5'],
+        answer: 'B',
+        explanation: 'Drug cured = 90 = 3 × (sugar pill cured) → sugar pill cured = 30. Ratio cured : not cured = 2 : 5 → 30 : 75, so not cured = 75. Total sugar pill patients = 30 + 75 = 105. Probability cured = 30 ÷ 105 = 2/7.'
+      },
+      {
+        id: 'ch24-q15',
+        chapter: 'Chapter 24: Probability',
+        shortTopic: 'Ch 24 · Probability',
+        type: 'grid',
+        stimulus: `
+          <table class="math-table">
+            <thead>
+              <tr><th>Class</th><th>Gym equipment</th><th>Computers</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Juniors</td><td>240</td><td>300</td><td>540</td></tr>
+              <tr><td>Seniors</td><td>—</td><td>160</td><td>—</td></tr>
+              <tr class="total-row"><td>Total</td><td>—</td><td>460</td><td>—</td></tr>
+            </tbody>
+          </table>
+        `,
+        prompt: 'The incomplete table above summarizes the preferences among junior and senior class students. If a senior from the school is chosen at random, the probability that the student prefers gym equipment is 1/3. How many seniors are at the school?',
+        acceptedAnswers: ['240'],
+        displayAnswer: '240',
+        explanation: 'Let g = seniors who prefer gym equipment. Total seniors = g + 160. Since g / (g + 160) = 1/3, cross-multiplying gives 3g = g + 160 → 2g = 160 → g = 80. Total seniors = 80 + 160 = 240.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY_PROGRESS = 'sharafat_sat_progress_v1';
+    const STORAGE_KEY_CUSTOM_SETS = 'sharafat_sat_custom_sets_v1';
+
+    let customSets = [];
+    let savedProgressMap = {}; // { setId: { status: 'in_progress'|'completed', currentIndex, userAnswers, eliminatedOptions, flaggedQuestions, remainingSeconds, elapsedSeconds, totalAllottedSeconds, isTimedMode, score, total } }
+    let activeSet = null;
+    let currentIndex = 0;
+    let userAnswers = {};       // { index: "A" | "4/5" }
+    let eliminatedOptions = {}; // { index: ["B", "C"] }
+    let flaggedQuestions = {};  // { index: true }
+    let timerInterval = null;
+    let totalAllottedSeconds = 0;
+    let remainingSeconds = 0;
+    let elapsedSeconds = 0;
+    let isTimedMode = true;
+    let isTimerHidden = false;
+    let calcAngleMode = 'DEG';
+    let lastGradedItems = [];
+
+    function loadPersistedData() {
+      try {
+        const rawProg = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (rawProg) savedProgressMap = JSON.parse(rawProg);
+      } catch (e) {
+        savedProgressMap = {};
+      }
+      try {
+        const rawSets = localStorage.getItem(STORAGE_KEY_CUSTOM_SETS);
+        if (rawSets) customSets = JSON.parse(rawSets);
+      } catch (e) {
+        customSets = [];
+      }
+    }
+
+    function persistProgressMap() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(savedProgressMap));
+      } catch (e) {
+        // Ignore storage quota issues gracefully
+      }
+    }
+
+    function persistCustomSets() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_SETS, JSON.stringify(customSets));
+      } catch (e) {
+        // Ignore storage quota issues gracefully
+      }
+    }
+
+    function saveCurrentSessionSnapshot(status = 'in_progress', score = null) {
+      if (!activeSet) return;
+      savedProgressMap[activeSet.id] = {
+        status,
+        currentIndex,
+        userAnswers,
+        eliminatedOptions,
+        flaggedQuestions,
+        remainingSeconds,
+        elapsedSeconds,
+        totalAllottedSeconds,
+        isTimedMode,
+        score,
+        total: activeSet.questions.length,
+        updatedAt: Date.now()
+      };
+      persistProgressMap();
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION & HOME SCREEN CARDS
+    // =========================================================================
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatMinutesLabel(qCount) {
+      const totalSec = Math.round(qCount * 0.70 * 60);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return s === 0 ? `${m} min` : `${m}m ${s}s`;
+    }
+
+    function getBuiltinSets() {
+      const ch22 = BUILTIN_QUESTIONS.filter(q => q.id.startsWith('ch22'));
+      const ch23 = BUILTIN_QUESTIONS.filter(q => q.id.startsWith('ch23'));
+      const ch24 = BUILTIN_QUESTIONS.filter(q => q.id.startsWith('ch24'));
+      return [
+        {
+          id: 'set-ch22',
+          badge: 'Chapter 22',
+          title: 'Trigonometry Exercises',
+          description: 'Right triangle ratios (SOH-CAH-TOA), complementary angles, special triangles, and coordinate plane trig.',
+          accent: 'indigo',
+          questions: ch22
+        },
+        {
+          id: 'set-ch23',
+          badge: 'Chapter 23',
+          title: 'Reading Data & Graphs',
+          description: 'Scatterplots, dual line graphs, grouped/paired bar charts, percent change, unit rates, and recovery curves.',
+          accent: 'amber',
+          questions: ch23
+        },
+        {
+          id: 'set-ch24',
+          badge: 'Chapter 24',
+          title: 'Probability & Data Tables',
+          description: 'Conditional probability, two-way tables, missing table entries, combined "or" events, and weighted proportions.',
+          accent: 'emerald',
+          questions: ch24
+        },
+        {
+          id: 'set-combined',
+          badge: 'Full Practice',
+          title: 'Combined Set: Chapters 22–24',
+          description: 'Complete continuous drill combining all 12 Trigonometry, 16 Reading Data, and 15 Probability exercises.',
+          accent: 'slate',
+          questions: [...ch22, ...ch23, ...ch24]
+        }
+      ];
+    }
+
+    function renderSetCard(setObj, isCustom = false) {
+      const count = setObj.questions.length;
+      const allottedSec = Math.round(count * 0.70 * 60);
+      const timeStr = formatMinutesLabel(count);
+      const timedChecked = document.getElementById('timedModeCheckbox').checked;
+      const saved = savedProgressMap[setObj.id];
+
+      const badgeColors = {
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        slate: 'bg-slate-100 text-slate-800 border-slate-300',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+      const btnColors = {
+        indigo: 'bg-indigo-600 hover:bg-indigo-700',
+        emerald: 'bg-emerald-600 hover:bg-emerald-700',
+        slate: 'bg-slate-900 hover:bg-slate-800',
+        amber: 'bg-amber-600 hover:bg-amber-700'
+      };
+
+      const bClass = badgeColors[setObj.accent || 'indigo'];
+      const btnClass = btnColors[setObj.accent || 'indigo'];
+
+      // Status Pill & Progress Bar
+      let statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Not Started</span>`;
+      let progressPct = 0;
+      let actionButtonsHtml = `
+        <button onclick="startPracticeSet('${setObj.id}', ${isCustom}, false)" class="w-full py-3 rounded-2xl ${btnClass} text-white font-semibold text-sm shadow-xs transition">
+          Start Practice Set →
+        </button>
+      `;
+
+      if (saved && saved.status === 'in_progress') {
+        const answeredCount = Object.keys(saved.userAnswers || {}).length;
+        progressPct = Math.round((answeredCount / count) * 100);
+        const timeLeftStr = saved.isTimedMode ? ` • ${formatSeconds(saved.remainingSeconds)} left` : ' • Untimed';
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">In Progress (Q${saved.currentIndex + 1}/${count}${timeLeftStr})</span>`;
+        actionButtonsHtml = `
+          <div class="flex gap-2">
+            <button onclick="startPracticeSet('${setObj.id}', ${isCustom}, true)" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs transition">
+              ▶ Resume (Q${saved.currentIndex + 1})
+            </button>
+            <button onclick="confirmRestartSet('${setObj.id}', ${isCustom})" class="px-3.5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition" title="Start over from Question 1">
+              ↻ Restart
+            </button>
+          </div>
+        `;
+      } else if (saved && saved.status === 'completed') {
+        progressPct = 100;
+        const pct = Math.round((saved.score / saved.total) * 100);
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">✓ Completed (${saved.score}/${saved.total} · ${pct}%)</span>`;
+        actionButtonsHtml = `
+          <div class="flex gap-2">
+            <button onclick="viewSavedResults('${setObj.id}', ${isCustom})" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-xs transition">
+              View Results
+            </button>
+            <button onclick="startPracticeSet('${setObj.id}', ${isCustom}, false)" class="px-4 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+              ↻ Retry
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${bClass}">${setObj.badge}</span>
+                ${statusHtml}
+              </div>
+              <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                ${count} Qs · ${timedChecked ? timeStr : 'Untimed'}
+              </span>
+            </div>
+            <h4 class="text-lg font-extrabold text-slate-900">${setObj.title}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${setObj.description}</p>
+          </div>
+
+          <div class="space-y-3 pt-3 border-t border-slate-100">
+            ${progressPct > 0 ? `
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${saved && saved.status === 'completed' ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full" style="width: ${progressPct}%"></div>
+              </div>
+            ` : ''}
+            <div class="flex items-center justify-between text-xs text-slate-500 font-mono">
+              <span>70% Timer Rule:</span>
+              <span class="font-semibold text-slate-700">${count} × 0.70m = ${formatSeconds(allottedSec)}</span>
+            </div>
+            ${actionButtonsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHomeCards() {
+      const sets = getBuiltinSets();
+      document.getElementById('setCardsGrid').innerHTML = sets.map(s => renderSetCard(s, false)).join('');
+
+      const customSection = document.getElementById('customSetsSection');
+      if (customSets.length > 0) {
+        customSection.classList.remove('hidden');
+        document.getElementById('customSetCardsGrid').innerHTML = customSets.map(s => renderSetCard(s, true)).join('');
+      } else {
+        customSection.classList.add('hidden');
+      }
+
+      const totalQs = BUILTIN_QUESTIONS.length + customSets.reduce((acc, s) => acc + s.questions.length, 0);
+      document.getElementById('totalBankCount').textContent = `${totalQs} Total Exercises Loaded`;
+    }
+
+    // =========================================================================
+    // 4. SESSION START, PAUSE/RESUME, TIMER & NAVIGATION
+    // =========================================================================
+    function startPracticeSet(setId, isCustom = false, resumeSaved = false) {
+      const pool = isCustom ? customSets : getBuiltinSets();
+      activeSet = pool.find(s => s.id === setId);
+      if (!activeSet) return;
+
+      const count = activeSet.questions.length;
+      const saved = savedProgressMap[setId];
+
+      if (resumeSaved && saved && saved.status === 'in_progress') {
+        currentIndex = Math.min(saved.currentIndex || 0, count - 1);
+        userAnswers = { ...(saved.userAnswers || {}) };
+        eliminatedOptions = { ...(saved.eliminatedOptions || {}) };
+        flaggedQuestions = { ...(saved.flaggedQuestions || {}) };
+        isTimedMode = saved.isTimedMode !== undefined ? saved.isTimedMode : document.getElementById('timedModeCheckbox').checked;
+        totalAllottedSeconds = saved.totalAllottedSeconds || Math.round(count * 0.70 * 60);
+        remainingSeconds = saved.remainingSeconds !== undefined ? saved.remainingSeconds : totalAllottedSeconds;
+        elapsedSeconds = saved.elapsedSeconds || 0;
+      } else {
+        currentIndex = 0;
+        userAnswers = {};
+        eliminatedOptions = {};
+        flaggedQuestions = {};
+        isTimedMode = document.getElementById('timedModeCheckbox').checked;
+        totalAllottedSeconds = Math.round(count * 0.70 * 60);
+        remainingSeconds = totalAllottedSeconds;
+        elapsedSeconds = 0;
+        saveCurrentSessionSnapshot('in_progress');
+      }
+
+      isTimerHidden = false;
+
+      // Switch Views
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('resultsView').classList.add('hidden');
+      document.getElementById('practiceView').classList.remove('hidden');
+
+      document.getElementById('homeHeaderControls').classList.add('hidden');
+      document.getElementById('sessionHeaderControls').classList.remove('hidden');
+      document.getElementById('navSetTitle').textContent = activeSet.badge;
+
+      setupTimer();
+      renderNavigator();
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pauseAndReturnHome() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (activeSet) {
+        saveCurrentSessionSnapshot('in_progress');
+      }
+      returnHome();
+    }
+
+    function confirmRestartSet(setId, isCustom) {
+      document.getElementById('confirmModalTitle').textContent = 'Restart Exercise Set?';
+      document.getElementById('confirmModalBody').textContent = 'This will erase your saved progress on this set and start fresh from Question 1 with a full timer.';
+      const actionBtn = document.getElementById('confirmModalActionBtn');
+      actionBtn.textContent = 'Yes, Restart Fresh';
+      actionBtn.onclick = () => {
+        closeConfirmModal();
+        delete savedProgressMap[setId];
+        persistProgressMap();
+        startPracticeSet(setId, isCustom, false);
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function resetAllSavedProgress() {
+      document.getElementById('confirmModalTitle').textContent = 'Reset All Saved Progress?';
+      document.getElementById('confirmModalBody').textContent = 'This will clear all saved In-Progress sessions and Completed scores across all chapters.';
+      const actionBtn = document.getElementById('confirmModalActionBtn');
+      actionBtn.textContent = 'Clear All Progress';
+      actionBtn.onclick = () => {
+        closeConfirmModal();
+        savedProgressMap = {};
+        persistProgressMap();
+        updateHomeCards();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function viewSavedResults(setId, isCustom) {
+      const pool = isCustom ? customSets : getBuiltinSets();
+      activeSet = pool.find(s => s.id === setId);
+      const saved = savedProgressMap[setId];
+      if (!activeSet || !saved) return;
+
+      userAnswers = { ...(saved.userAnswers || {}) };
+      flaggedQuestions = { ...(saved.flaggedQuestions || {}) };
+      elapsedSeconds = saved.elapsedSeconds || 0;
+      totalAllottedSeconds = saved.totalAllottedSeconds || Math.round(activeSet.questions.length * 0.70 * 60);
+      isTimedMode = saved.isTimedMode !== undefined ? saved.isTimedMode : true;
+
+      gradeAndShowResults(false, true);
+    }
+
+    function setupTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      const timerContainer = document.getElementById('timerContainer');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerPulse = document.getElementById('timerPulse');
+      const toggleVisBtn = document.getElementById('toggleTimerVisBtn');
+
+      timerContainer.className = 'flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl shadow-xs transition-colors';
+
+      if (!isTimedMode) {
+        timerDisplay.textContent = 'UNTIMED';
+        timerPulse.className = 'w-2 h-2 rounded-full bg-indigo-400';
+        toggleVisBtn.classList.add('hidden');
+        timerInterval = setInterval(() => {
+          elapsedSeconds++;
+          if (elapsedSeconds % 5 === 0) saveCurrentSessionSnapshot('in_progress');
+        }, 1000);
+        return;
+      }
+
+      toggleVisBtn.classList.remove('hidden');
+      toggleVisBtn.textContent = 'Hide';
+      timerDisplay.textContent = formatSeconds(remainingSeconds);
+      timerPulse.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        remainingSeconds--;
+
+        if (remainingSeconds <= 30) {
+          timerContainer.className = 'flex items-center gap-2 bg-rose-700 text-white px-3.5 py-1.5 rounded-xl shadow-xs transition-colors';
+          timerPulse.className = 'w-2 h-2 rounded-full bg-white animate-ping';
+        } else if (remainingSeconds <= 120) {
+          timerContainer.className = 'flex items-center gap-2 bg-amber-600 text-white px-3.5 py-1.5 rounded-xl shadow-xs transition-colors';
+          timerPulse.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+        }
+
+        if (!isTimerHidden) {
+          timerDisplay.textContent = formatSeconds(Math.max(0, remainingSeconds));
+        }
+
+        if (elapsedSeconds % 5 === 0) {
+          saveCurrentSessionSnapshot('in_progress');
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          gradeAndShowResults(true);
+        }
+      }, 1000);
+    }
+
+    function toggleTimerVisibility() {
+      isTimerHidden = !isTimerHidden;
+      const timerDisplay = document.getElementById('timerDisplay');
+      const btn = document.getElementById('toggleTimerVisBtn');
+      if (isTimerHidden) {
+        timerDisplay.textContent = '••:••';
+        btn.textContent = 'Show';
+      } else {
+        timerDisplay.textContent = formatSeconds(Math.max(0, remainingSeconds));
+        btn.textContent = 'Hide';
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const q = activeSet.questions[currentIndex];
+      const total = activeSet.questions.length;
+
+      // Badges
+      document.getElementById('qNumberBadge').textContent = `Question ${currentIndex + 1} of ${total}`;
+      document.getElementById('qTopicBadge').textContent = q.shortTopic || q.chapter;
+      document.getElementById('qTypeBadge').textContent = q.type === 'mcq' ? 'Multiple Choice' : 'Student-Produced Response';
+
+      // Flag button state
+      const isFlagged = !!flaggedQuestions[currentIndex];
+      const flagBtn = document.getElementById('flagBtn');
+      const flagText = document.getElementById('flagText');
+      if (isFlagged) {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition';
+        flagText.textContent = 'Flagged';
+      } else {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+        flagText.textContent = 'Flag for Review';
+      }
+
+      // Stimulus (Optional <img> override OR built-in SVG / Data Table)
+      const stimContainer = document.getElementById('qStimulusContainer');
+      if (q.image) {
+        stimContainer.innerHTML = `
+          <div class="flex justify-center">
+            <img src="${q.image}" alt="Question diagram" class="max-h-72 w-auto rounded-xl border border-slate-200 shadow-xs"
+              onerror="this.outerHTML = '<p class=\\'text-xs text-rose-600 font-semibold\\'>Image not found: ${q.image}</p>'" />
+          </div>
+        `;
+        stimContainer.classList.remove('hidden');
+      } else if (q.stimulus) {
+        stimContainer.innerHTML = q.stimulus;
+        stimContainer.classList.remove('hidden');
+      } else {
+        stimContainer.innerHTML = '';
+        stimContainer.classList.add('hidden');
+      }
+
+      // Prompt
+      document.getElementById('qPromptText').textContent = q.prompt;
+
+      // Answer Area
+      const answerArea = document.getElementById('qAnswerArea');
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        const selected = userAnswers[currentIndex];
+        const elimList = eliminatedOptions[currentIndex] || [];
+
+        answerArea.innerHTML = `
+          <div class="space-y-3">
+            ${q.options.map((optText, idx) => {
+              const letter = letters[idx];
+              const isSelected = selected === letter;
+              const isElim = elimList.includes(letter);
+
+              const cardStyle = isSelected
+                ? 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-600/20'
+                : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/60';
+
+              const circleStyle = isSelected
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white text-slate-700 border-slate-300';
+
+              return `
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="selectMcqOption('${letter}')"
+                    class="flex-1 text-left p-4 rounded-2xl border ${cardStyle} transition flex items-center gap-3.5 ${isElim ? 'option-eliminated' : ''}">
+                    <span class="w-8 h-8 rounded-full border ${circleStyle} flex items-center justify-center font-bold text-sm shrink-0">
+                      ${letter}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium text-slate-900">${optText}</span>
+                  </button>
+                  <button type="button" onclick="toggleEliminateOption('${letter}')" title="Cross out option"
+                    class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-mono font-bold ${isElim ? 'bg-slate-200 text-slate-900' : 'text-slate-400'}">
+                    <s>${letter}</s>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const currentVal = userAnswers[currentIndex] || '';
+        answerArea.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 max-w-md">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Your Numeric / Fraction Answer
+            </label>
+            <input id="gridInInput" type="text" value="${currentVal}" oninput="handleGridInput(this.value)"
+              placeholder="e.g., 4/5 or 0.8 or 25"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-mono text-lg font-bold text-slate-900 bg-white" />
+            <p class="text-xs text-slate-500">
+              Accepts integers, decimals (e.g., <code class="font-mono">0.8</code>), or fractions (e.g., <code class="font-mono">4/5</code>).
+            </p>
+          </div>
+        `;
+      }
+
+      // Nav buttons state
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      if (currentIndex === total - 1) {
+        nextBtn.textContent = 'Review & Submit ✓';
+        nextBtn.onclick = openSubmitModal;
+      } else {
+        nextBtn.textContent = 'Next Question →';
+        nextBtn.onclick = () => navigateQuestion(1);
+      }
+
+      updateProgressAndNavigator();
+    }
+
+    function selectMcqOption(letter) {
+      if (userAnswers[currentIndex] === letter) {
+        delete userAnswers[currentIndex];
+      } else {
+        userAnswers[currentIndex] = letter;
+      }
+      saveCurrentSessionSnapshot('in_progress');
+      renderCurrentQuestion();
+    }
+
+    function toggleEliminateOption(letter) {
+      if (!eliminatedOptions[currentIndex]) eliminatedOptions[currentIndex] = [];
+      const idx = eliminatedOptions[currentIndex].indexOf(letter);
+      if (idx > -1) {
+        eliminatedOptions[currentIndex].splice(idx, 1);
+      } else {
+        eliminatedOptions[currentIndex].push(letter);
+      }
+      saveCurrentSessionSnapshot('in_progress');
+      renderCurrentQuestion();
+    }
+
+    function handleGridInput(val) {
+      const trimmed = val.trim();
+      if (trimmed === '') {
+        delete userAnswers[currentIndex];
+      } else {
+        userAnswers[currentIndex] = trimmed;
+      }
+      saveCurrentSessionSnapshot('in_progress');
+      updateProgressAndNavigator();
+    }
+
+    function toggleFlagCurrent() {
+      if (flaggedQuestions[currentIndex]) {
+        delete flaggedQuestions[currentIndex];
+      } else {
+        flaggedQuestions[currentIndex] = true;
+      }
+      saveCurrentSessionSnapshot('in_progress');
+      renderCurrentQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      const next = currentIndex + delta;
+      if (next >= 0 && next < activeSet.questions.length) {
+        currentIndex = next;
+        saveCurrentSessionSnapshot('in_progress');
+        renderCurrentQuestion();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentIndex = idx;
+      saveCurrentSessionSnapshot('in_progress');
+      renderCurrentQuestion();
+    }
+
+    function renderNavigator() {
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = activeSet.questions.map((_, idx) => `
+        <button id="navBtn-${idx}" onclick="jumpToQuestion(${idx})"
+          class="h-10 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center relative">
+          ${idx + 1}
+        </button>
+      `).join('');
+      updateProgressAndNavigator();
+    }
+
+    function updateProgressAndNavigator() {
+      const total = activeSet.questions.length;
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById('answeredProgressText').textContent = `${answeredCount} of ${total} answered`;
+
+      activeSet.questions.forEach((_, idx) => {
+        const btn = document.getElementById(`navBtn-${idx}`);
+        if (!btn) return;
+
+        const isCurrent = idx === currentIndex;
+        const isAnswered = userAnswers[idx] !== undefined && userAnswers[idx] !== '';
+        const isFlagged = !!flaggedQuestions[idx];
+
+        let classes = 'h-10 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center relative ';
+        if (isCurrent) {
+          classes += 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300';
+        } else if (isAnswered) {
+          classes += 'bg-emerald-500 text-white border-emerald-600';
+        } else {
+          classes += 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        }
+
+        btn.className = classes;
+        btn.innerHTML = `${idx + 1}${isFlagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>' : ''}`;
+      });
+    }
+
+    // =========================================================================
+    // 5. GRADING ENGINE (SUPPORTS MCQ + EQUIVALENT FRACTIONS/DECIMALS)
+    // =========================================================================
+    function parseNumericValue(str) {
+      if (!str) return NaN;
+      const clean = String(str).replace(/\s+/g, '');
+      if (clean.includes('/')) {
+        const parts = clean.split('/');
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && Number(parts[1]) !== 0) {
+          return Number(parts[0]) / Number(parts[1]);
+        }
+        return NaN;
+      }
+      return Number(clean);
+    }
+
+    function checkQuestionCorrect(q, rawUserAns) {
+      if (rawUserAns === undefined || rawUserAns === null || String(rawUserAns).trim() === '') {
+        return false;
+      }
+      const userStr = String(rawUserAns).trim();
+
+      if (q.type === 'mcq') {
+        return userStr.toUpperCase() === q.answer.toUpperCase();
+      } else {
+        // Grid-in check: match exact strings OR numeric equivalence within 0.005
+        const accepted = q.acceptedAnswers || [q.answer];
+        if (accepted.some(a => a.toLowerCase() === userStr.toLowerCase())) {
+          return true;
+        }
+        const userNum = parseNumericValue(userStr);
+        if (!isNaN(userNum)) {
+          return accepted.some(a => {
+            const targetNum = parseNumericValue(a);
+            return !isNaN(targetNum) && Math.abs(userNum - targetNum) < 0.005;
+          });
+        }
+        return false;
+      }
+    }
+
+    function openSubmitModal() {
+      const total = activeSet.questions.length;
+      const answered = Object.keys(userAnswers).length;
+      const unanswered = total - answered;
+
+      document.getElementById('confirmModalTitle').textContent = 'Submit Practice Set?';
+      document.getElementById('confirmModalBody').textContent =
+        unanswered > 0
+          ? `You have answered ${answered} of ${total} questions (${unanswered} unanswered). Are you ready to finish and view your score report?`
+          : `All ${total} questions answered! Ready to submit and view your detailed solutions?`;
+
+      const actionBtn = document.getElementById('confirmModalActionBtn');
+      actionBtn.textContent = 'Yes, Grade My Work';
+      actionBtn.onclick = () => {
+        closeConfirmModal();
+        gradeAndShowResults(false);
+      };
+
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function confirmReturnHome() {
+      if (document.getElementById('practiceView').classList.contains('hidden')) {
+        returnHome();
+        return;
+      }
+      pauseAndReturnHome();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function returnHome() {
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('practiceView').classList.add('hidden');
+      document.getElementById('resultsView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+
+      document.getElementById('sessionHeaderControls').classList.add('hidden');
+      document.getElementById('homeHeaderControls').classList.remove('hidden');
+      updateHomeCards();
+    }
+
+    function retryCurrentSet() {
+      if (!activeSet) return;
+      const isCustom = customSets.some(s => s.id === activeSet.id);
+      startPracticeSet(activeSet.id, isCustom, false);
+    }
+
+    function gradeAndShowResults(expired = false, isViewingSaved = false) {
+      if (timerInterval) clearInterval(timerInterval);
+
+      const total = activeSet.questions.length;
+      let correctCount = 0;
+      const topicStats = {};
+
+      lastGradedItems = activeSet.questions.map((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = checkQuestionCorrect(q, userAns);
+        if (isCorrect) correctCount++;
+
+        const topic = q.chapter || 'General SAT Math';
+        if (!topicStats[topic]) topicStats[topic] = { correct: 0, total: 0 };
+        topicStats[topic].total++;
+        if (isCorrect) topicStats[topic].correct++;
+
+        return {
+          index: idx,
+          question: q,
+          userAns: userAns,
+          isCorrect: isCorrect,
+          isFlagged: !!flaggedQuestions[idx]
+        };
+      });
+
+      if (!isViewingSaved) {
+        saveCurrentSessionSnapshot('completed', correctCount);
+      }
+
+      const pct = Math.round((correctCount / total) * 100);
+      document.getElementById('resultSetTitle').textContent = `${activeSet.title} — Results`;
+      document.getElementById('resultSubtext').textContent = expired
+        ? 'Time expired! Your answers were automatically submitted.'
+        : 'Review your score breakdown, SAT techniques, and worked solutions below.';
+
+      document.getElementById('resScoreFraction').textContent = `${correctCount} / ${total}`;
+      document.getElementById('resAccuracy').textContent = `${pct}%`;
+      document.getElementById('resTimeUsed').textContent = formatSeconds(elapsedSeconds);
+      document.getElementById('resTimeAllotted').textContent = isTimedMode ? formatSeconds(totalAllottedSeconds) : 'Untimed';
+
+      // Topic Breakdown
+      const breakdownContainer = document.getElementById('topicBreakdownContainer');
+      breakdownContainer.innerHTML = Object.entries(topicStats).map(([topic, stat]) => {
+        const tPct = Math.round((stat.correct / stat.total) * 100);
+        return `
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-800">${topic}</span>
+              <span class="text-indigo-700">${stat.correct}/${stat.total} (${tPct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${tPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Switch view
+      document.getElementById('practiceView').classList.add('hidden');
+      document.getElementById('sessionHeaderControls').classList.add('hidden');
+      document.getElementById('homeHeaderControls').classList.remove('hidden');
+      document.getElementById('resultsView').classList.remove('hidden');
+
+      filterReview('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterReview(mode) {
+      ['all', 'incorrect', 'flagged'].forEach(m => {
+        const btn = document.getElementById(`filter${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+
+      const filtered = lastGradedItems.filter(item => {
+        if (mode === 'incorrect') return !item.isCorrect;
+        if (mode === 'flagged') return item.isFlagged;
+        return true;
+      });
+
+      const container = document.getElementById('reviewListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+            No questions match this filter.
+          </div>
+        `;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = filtered.map(item => {
+        const q = item.question;
+        const statusBadge = item.isCorrect
+          ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Correct</span>'
+          : '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">✕ Incorrect</span>';
+
+        const flagTag = item.isFlagged
+          ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">⚑ Flagged</span>'
+          : '';
+
+        let userAnsDisplay = item.userAns ? item.userAns : '<em>Unanswered</em>';
+        let correctAnsDisplay = q.type === 'mcq' ? `${q.answer}) ${q.options[letters.indexOf(q.answer)]}` : (q.displayAnswer || q.answer);
+
+        if (q.type === 'mcq' && item.userAns) {
+          const idx = letters.indexOf(item.userAns.toUpperCase());
+          if (idx > -1) userAnsDisplay = `${item.userAns}) ${q.options[idx]}`;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl border ${item.isCorrect ? 'border-slate-200' : 'border-rose-200'} shadow-xs overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="font-extrabold text-slate-900 text-sm">Question ${item.index + 1}</span>
+                <span class="text-xs text-slate-500 font-medium">· ${q.shortTopic || q.chapter}</span>
+                ${flagTag}
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="p-6 space-y-4">
+              ${q.image
+                ? `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center"><img src="${q.image}" alt="Diagram" class="max-h-64 w-auto rounded-xl"/></div>`
+                : (q.stimulus ? `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 overflow-x-auto">${q.stimulus}</div>` : '')
+              }
+              <p class="text-slate-900 font-medium text-sm sm:text-base whitespace-pre-line">${q.prompt}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="p-3.5 rounded-2xl border ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Your Answer</span>
+                  <span class="text-sm font-bold ${item.isCorrect ? 'text-emerald-900' : 'text-rose-900'}">${userAnsDisplay}</span>
+                </div>
+                <div class="p-3.5 rounded-2xl border bg-indigo-50/70 border-indigo-200">
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600">Correct Answer</span>
+                  <span class="text-sm font-bold text-indigo-950">${correctAnsDisplay}</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Worked Solution & SAT Technique</h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${q.explanation}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. DRAWERS (CALCULATOR & FORMULA SHEET) + CUSTOM IMPORT
+    // =========================================================================
+    function toggleDrawer(id) {
+      const el = document.getElementById(id);
+      if (id === 'importModal') {
+        el.classList.toggle('hidden');
+        return;
+      }
+      // Close other slide-over drawers first
+      ['calcDrawer', 'referenceDrawer'].forEach(otherId => {
+        if (otherId !== id) {
+          document.getElementById(otherId).classList.add('translate-x-full');
+        }
+      });
+      el.classList.toggle('translate-x-full');
+    }
+
+    // Scientific Calculator Logic
+    let calcExpr = '';
+    let lastNumericResult = null;
+    let showingFraction = false;
+
+    function toggleCalcAngleMode() {
+      calcAngleMode = calcAngleMode === 'DEG' ? 'RAD' : 'DEG';
+      document.getElementById('degRadToggle').textContent = calcAngleMode;
+    }
+
+    function calcAppend(token) {
+      showingFraction = false;
+      if (calcExpr === 'Error') calcExpr = '';
+      calcExpr += token;
+      document.getElementById('calcInput').value = calcExpr || '0';
+    }
+
+    function calcFunc(fn) {
+      showingFraction = false;
+      if (calcExpr === 'Error') calcExpr = '';
+      calcExpr += `${fn}(`;
+      document.getElementById('calcInput').value = calcExpr;
+    }
+
+    function calcClear() {
+      calcExpr = '';
+      lastNumericResult = null;
+      showingFraction = false;
+      document.getElementById('calcInput').value = '0';
+      document.getElementById('calcHistory').textContent = '';
+    }
+
+    function calcBackspace() {
+      showingFraction = false;
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById('calcInput').value = calcExpr || '0';
+    }
+
+    function calcEvaluate() {
+      if (!calcExpr) return;
+      try {
+        // Balance parentheses automatically
+        const openCount = (calcExpr.match(/\(/g) || []).length;
+        const closeCount = (calcExpr.match(/\)/g) || []).length;
+        const balanced = calcExpr + ')'.repeat(Math.max(0, openCount - closeCount));
+
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const sinFn = (x) => Math.sin(calcAngleMode === 'DEG' ? toRad(x) : x);
+        const cosFn = (x) => Math.cos(calcAngleMode === 'DEG' ? toRad(x) : x);
+        const tanFn = (x) => Math.tan(calcAngleMode === 'DEG' ? toRad(x) : x);
+
+        let sanitized = balanced
+          .replace(/\^2/g, '**2')
+          .replace(/pi/g, 'Math.PI')
+          .replace(/sqrt\(/g, 'Math.sqrt(')
+          .replace(/sin\(/g, 'sinFn(')
+          .replace(/cos\(/g, 'cosFn(')
+          .replace(/tan\(/g, 'tanFn(');
+
+        const result = Function('sinFn', 'cosFn', 'tanFn', `"use strict"; return (${sanitized});`)(sinFn, cosFn, tanFn);
+        if (!isFinite(result)) throw new Error('Math Error');
+
+        const rounded = Math.round(result * 1e10) / 1e10;
+        document.getElementById('calcHistory').textContent = `${balanced} =`;
+        calcExpr = String(rounded);
+        lastNumericResult = rounded;
+        showingFraction = false;
+        document.getElementById('calcInput').value = calcExpr;
+      } catch (e) {
+        document.getElementById('calcInput').value = 'Error';
+        calcExpr = '';
+      }
+    }
+
+    function calcToggleFrac() {
+      if (lastNumericResult === null || isNaN(lastNumericResult)) return;
+      if (showingFraction) {
+        document.getElementById('calcInput').value = String(lastNumericResult);
+        showingFraction = false;
+        return;
+      }
+      // Best rational approximation up to denominator 1000
+      const val = lastNumericResult;
+      let bestNum = 1, bestDen = 1, minErr = Math.abs(val - 1);
+      for (let d = 1; d <= 1000; d++) {
+        const n = Math.round(val * d);
+        const err = Math.abs(val - n / d);
+        if (err < minErr) {
+          minErr = err;
+          bestNum = n;
+          bestDen = d;
+        }
+        if (err < 1e-9) break;
+      }
+      if (bestDen > 1 && minErr < 1e-6) {
+        document.getElementById('calcInput').value = `${bestNum}/${bestDen}`;
+        showingFraction = true;
+      }
+    }
+
+    // Custom JSON / CSV Importer
+    function loadSampleJsonTemplate() {
+      document.getElementById('customSetTitleInput').value = 'Custom Practice: Trig & Probability Mix';
+      document.getElementById('customQuestionsPayload').value = JSON.stringify([
+        {
+          prompt: 'If sin 25° = k, what is the value of cos 65° in terms of k?',
+          type: 'mcq',
+          options: ['k', '1 - k', '90 - k', 'k/2'],
+          answer: 'A',
+          explanation: '25° + 65° = 90°, so cos 65° = sin(90° − 65°) = sin 25° = k.'
+        },
+        {
+          prompt: 'A bag contains 6 red marbles and 14 blue marbles. If one marble is drawn at random, what is the probability of drawing a red marble? (Enter as a decimal or fraction)',
+          type: 'grid',
+          acceptedAnswers: ['3/10', '0.3', '.3', '6/20'],
+          displayAnswer: '3/10 (or 0.3)',
+          explanation: 'Target = 6 red marbles. Total = 6 + 14 = 20 marbles. Probability = 6/20 = 3/10 = 0.3.'
+        }
+      ], null, 2);
+    }
+
+    function handleImportQuestions() {
+      const title = document.getElementById('customSetTitleInput').value.trim() || `Custom Set #${customSets.length + 1}`;
+      const raw = document.getElementById('customQuestionsPayload').value.trim();
+      const errBox = document.getElementById('importErrorMsg');
+      errBox.classList.add('hidden');
+
+      if (!raw) {
+        errBox.textContent = 'Please paste valid JSON or CSV question data.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        let parsed = [];
+        if (raw.startsWith('[')) {
+          const arr = JSON.parse(raw);
+          parsed = arr.map((item, i) => ({
+            id: `custom-${Date.now()}-${i}`,
+            chapter: title,
+            shortTopic: 'Custom Drill',
+            type: item.options && item.options.length ? 'mcq' : 'grid',
+            image: item.image || null,
+            prompt: item.prompt,
+            options: item.options || [],
+            answer: String(item.answer).trim(),
+            acceptedAnswers: item.acceptedAnswers || [String(item.answer).trim()],
+            displayAnswer: item.displayAnswer || String(item.answer).trim(),
+            explanation: item.explanation || 'No explanation provided.'
+          }));
+        } else {
+          // Simple CSV line parser
+          const lines = raw.split(/\r?\n/).filter(l => l.trim());
+          parsed = lines.map((line, i) => {
+            const cols = line.split(',').map(c => c.trim());
+            const [prompt, optA, optB, optC, optD, answer, explanation] = cols;
+            const opts = [optA, optB, optC, optD].filter(Boolean);
+            return {
+              id: `custom-${Date.now()}-${i}`,
+              chapter: title,
+              shortTopic: 'Custom Drill',
+              type: opts.length >= 2 ? 'mcq' : 'grid',
+              prompt: prompt || `Question ${i + 1}`,
+              options: opts,
+              answer: answer || 'A',
+              acceptedAnswers: [answer || ''],
+              displayAnswer: answer || '',
+              explanation: explanation || 'No explanation provided.'
+            };
+          });
+        }
+
+        if (parsed.length === 0) throw new Error('No questions found.');
+
+        customSets.push({
+          id: `custom-set-${Date.now()}`,
+          badge: 'Custom Set',
+          title: title,
+          description: `Custom teacher-imported practice set (${parsed.length} questions, auto-timed at ${formatMinutesLabel(parsed.length)}).`,
+          accent: 'amber',
+          questions: parsed
+        });
+
+        document.getElementById('customSetTitleInput').value = '';
+        document.getElementById('customQuestionsPayload').value = '';
+        persistCustomSets();
+        toggleDrawer('importModal');
+        updateHomeCards();
+      } catch (err) {
+        errBox.textContent = `Import error: ${err.message}. Check JSON syntax or CSV columns.`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function clearCustomSets() {
+      customSets = [];
+      persistCustomSets();
+      updateHomeCards();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedData();
+      updateHomeCards();
+    });
+  </script>
+</body>
+</html>
